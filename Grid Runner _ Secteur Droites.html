@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Runner : Secteur Droites</title>
+<meta name="claude:search" content="Jeu de révision de mathématiques pour la classe de seconde sur le chapitre des droites du plan : vecteur directeur, équation cartésienne, équation réduite, pente, positions relatives et intersection. L'élève crée un profil avec avatar, explore un hub de secteurs néon façon grille rétro-futuriste et débloque les niveaux un à un, aidé par un drone-assistant. Mini-jeux avec tracés sur grille, QCM et saisie d'équations, trois vies par niveau.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+/* VOICE  : arcade néon joyeux, jamais infantilisant ; consignes claires pour des élèves fragiles.
+   IDEA   : une console de pilotage d'un « Grid » rétro-futuriste ; chaque droite est un faisceau laser.
+   PICTURE: sol en grille perspective qui défile, secteurs hexagonaux reliés par des rails, drone VEKTOR.
+   COLOUR+TYPE : nuit #04060f, cyan #2ef2ff dominant, magenta #ff3ea5 en appui, une couleur par secteur ; Orbitron titres, Atkinson Hyperlegible texte (lisibilité PAP).
+   LAYOUT : écran unique par vue (connexion, hub, niveau, profil), colonne question + colonne drone, empilées sous 860px. */
+:root{color-scheme:dark;--bg:#04060f;--panel:rgba(9,15,36,.84);--panel2:rgba(14,22,52,.92);--line:rgba(46,242,255,.22);--cy:#2ef2ff;--mg:#ff3ea5;--lm:#9dff4a;--or:#ffb02e;--vi:#a07bff;--rd:#ff4b4b;--ok:#4dffb0;--ink:#e9f5ff;--dim:#93a9cc;--w:#fff;--acc:var(--cy)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+body.big{font-size:19.5px}
+h1,h2,h3,.orb{font-family:Orbitron,"Atkinson Hyperlegible",sans-serif;letter-spacing:.02em;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+.katex{font-size:1.1em}.md{margin:.4em 0;overflow-x:auto;overflow-y:hidden}.md .katex-display{margin:.2em 0}
+.rawtex{color:var(--or)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.app{position:relative;z-index:1;min-height:100vh}
+.screen{display:none;min-height:100vh}.screen.on{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(6px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:46px;padding:.55em 1.2em;border-radius:12px;border:1.5px solid var(--acc);background:linear-gradient(180deg,rgba(46,242,255,.18),rgba(46,242,255,.04));color:var(--w);font-weight:700;letter-spacing:.02em;transition:transform .12s,box-shadow .2s,background .2s;box-shadow:0 0 14px rgba(46,242,255,.18)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 0 22px rgba(46,242,255,.42)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:linear-gradient(180deg,#2ef2ff,#13a9c9);color:#021018;border-color:#9ff8ff}
+.btn.mg{--acc:var(--mg);background:linear-gradient(180deg,rgba(255,62,165,.25),rgba(255,62,165,.06));box-shadow:0 0 14px rgba(255,62,165,.25)}
+.btn.ghost{border-color:rgba(147,169,204,.45);background:rgba(255,255,255,.03);box-shadow:none}
+.btn.sm{min-height:38px;padding:.35em .8em;font-size:.9em}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:.4em;padding:.15em .7em;border-radius:99px;border:1px solid var(--line);font-size:.85em;color:var(--dim)}
+.inp{width:100%;min-height:48px;padding:.5em .8em;border-radius:12px;border:1.5px solid rgba(46,242,255,.45);background:rgba(2,8,22,.85);color:var(--w);font:inherit;font-size:18px}
+.inp:focus{border-color:var(--w);box-shadow:0 0 0 3px rgba(46,242,255,.25);outline:none}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,2.5vw,28px)}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px clamp(14px,2.5vw,28px);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(4,6,15,.95),rgba(4,6,15,.6));position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}
+.logo{font-family:Orbitron;font-weight:900;font-size:clamp(17px,2.2vw,22px);letter-spacing:.08em;background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(46,242,255,.45))}
+.logo small{display:block;font-size:.5em;letter-spacing:.2em;color:var(--dim);-webkit-text-fill-color:var(--dim)}
+.sp{flex:1}
+.ibtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:inline-grid;place-items:center}
+.ibtn svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2}
+.ibtn.off svg{opacity:.4}
+.pchip{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.pchip .av{width:40px;height:40px}
+.pchip b{display:block;line-height:1.1}.pchip span{font-size:.8em;color:var(--or)}
+.av svg{width:100%;height:100%;display:block}
+.teach{color:var(--lm);font-size:.75em;font-family:Orbitron;letter-spacing:.1em}
+</style>
+<canvas id="bgfx" aria-hidden="true"></canvas>
+<div class="app">
+
+<!-- =============== CONNEXION =============== -->
+<style>
+#scr-login .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;min-height:100vh;padding:clamp(16px,4vw,56px);max-width:1240px;margin:0 auto}
+.title-big{font-family:Orbitron;font-weight:900;font-size:clamp(40px,7vw,84px);line-height:.95;letter-spacing:.04em;background:linear-gradient(100deg,#fff 10%,var(--cy) 40%,var(--mg) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(46,242,255,.45))}
+.tag{font-family:Orbitron;letter-spacing:.16em;color:var(--cy);font-size:clamp(12px,1.4vw,15px);margin-top:14px}
+.intro{color:var(--dim);max-width:34em;margin:18px 0}
+.vek-hero{width:min(260px,60vw);margin-top:8px}
+.login-card{padding:clamp(18px,2.5vw,28px)}
+.login-card h2{font-size:20px;margin-bottom:14px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);position:relative}
+.pcard:hover{border-color:var(--cy);box-shadow:0 0 18px rgba(46,242,255,.25)}
+.pcard .av{width:64px;height:64px}.pcard b{font-size:.95em;text-align:center;overflow-wrap:anywhere}.pcard small{color:var(--or)}
+.avpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.avpick button{border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.03);padding:6px;aspect-ratio:1}
+.avpick button.sel{border-color:var(--cy);box-shadow:0 0 16px rgba(46,242,255,.5);background:rgba(46,242,255,.1)}
+.avpick small{display:block;font-size:.72em;color:var(--dim);margin-top:-2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sep{height:1px;background:var(--line);margin:18px 0}
+.lbl{font-size:.88em;color:var(--dim);margin:0 0 6px}
+.note{font-size:.82em;color:var(--dim);margin-top:12px}
+@media(max-width:860px){#scr-login .hero{grid-template-columns:1fr;min-height:auto}.vek-hero{display:none}}
+</style>
+<section class="screen" id="scr-login">
+  <div class="hero">
+    <div>
+      <div class="title-big">GRID<br>RUNNER</div>
+      <div class="tag">SECTEUR 14 · DROITES DU PLAN · 2<sup>de</sup></div>
+      <p class="intro">Le Grid est en panne : faisceaux déréglés, balises perdues, Noyau corrompu. Traverse les cinq secteurs dans l'ordre du cours, répare chaque système avec tes maths… et affronte le Noyau.</p>
+      <div class="vek-hero" id="vek-hero"></div>
+    </div>
+    <div class="panel login-card">
+      <div id="known"></div>
+      <h2>Nouveau Runner</h2>
+      <p class="lbl">Ton prénom (ou pseudo)</p>
+      <input class="inp" id="nm" maxlength="20" autocomplete="off" placeholder="Ex. : Inès">
+      <p class="lbl" style="margin-top:14px">Choisis ton avatar</p>
+      <div class="avpick" id="avpick"></div>
+      <button class="btn pri" id="go" style="width:100%">Entrer dans le Grid</button>
+      <div class="sep"></div>
+      <p class="lbl">Accès professeur</p>
+      <div class="row"><input class="inp" id="tcode" style="flex:1;min-width:140px" placeholder="Code" autocomplete="off"><button class="btn ghost" id="tgo">Valider</button></div>
+      <p class="note">La progression est enregistrée dans ce navigateur, sur cet appareil.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =============== HUB =============== -->
+<style>
+.hubwrap{max-width:1240px;margin:0 auto;padding:clamp(14px,2.5vw,28px)}
+.hubhead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.hubhead h1{font-size:clamp(26px,3.6vw,40px)}
+.hubhead p{margin:6px 0 0;color:var(--dim);max-width:46em}
+.map{position:relative;height:min(68vh,600px);min-height:470px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 110%,rgba(255,62,165,.18),transparent 55%),radial-gradient(80% 60% at 50% -10%,rgba(46,242,255,.14),transparent 60%),rgba(3,6,18,.55)}
+.map svg.rails{position:absolute;inset:0;width:100%;height:100%}
+.rail{fill:none;stroke-width:3;stroke-linecap:round}
+.rail.on{stroke-dasharray:10 12;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-44}}
+.node{position:absolute;transform:translate(-50%,-50%);width:clamp(104px,12vw,138px);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;text-align:center;--c:var(--cy)}
+.hex{width:clamp(78px,8.5vw,100px);aspect-ratio:1/1.08;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,var(--c),rgba(0,0,0,.5));display:grid;place-items:center;position:relative;transition:transform .2s,filter .2s;filter:drop-shadow(0 0 14px var(--c))}
+.hex::after{content:"";position:absolute;inset:3px;clip-path:inherit;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.18),rgba(4,8,22,.94) 62%)}
+.hex>*{position:relative;z-index:1}
+.hex .let{font-family:Orbitron;font-weight:900;font-size:clamp(26px,3vw,34px);color:var(--c);text-shadow:0 0 12px var(--c)}
+.hex svg{width:42%;height:42%;stroke:var(--c);fill:none;stroke-width:2.2;filter:drop-shadow(0 0 4px var(--c))}
+.node:hover .hex{transform:scale(1.07)}
+.node .nm{font-family:Orbitron;font-size:.78em;font-weight:700;color:var(--w);text-shadow:0 0 8px rgba(0,0,0,.9)}
+.node .sb{font-size:.78em;color:var(--dim);line-height:1.2}
+.node .pr{display:flex;gap:3px}
+.node .pr i{width:16px;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.node .pr i.f{background:var(--c);box-shadow:0 0 6px var(--c)}
+.node.lock .hex{filter:saturate(.25) brightness(.55) drop-shadow(0 0 6px var(--c))}
+.node.lock .nm,.node.lock .sb{opacity:.55}
+.node .lk{position:absolute;top:-6px;right:12%;width:30px;height:30px;border-radius:50%;background:#0b1230;border:1px solid var(--line);display:grid;place-items:center;z-index:2}
+.node .lk svg{width:16px;height:16px;stroke:var(--dim);fill:none;stroke-width:2.2}
+.node.cur .hex{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 26px var(--c)) brightness(1.25)}}
+.sector{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(2,4,12,.72);padding:16px}
+.sector.on{display:grid}
+.sbox{width:min(760px,100%);max-height:92vh;overflow:auto;padding:clamp(18px,3vw,30px);border-color:var(--c)}
+.sbox h2{font-size:clamp(22px,3vw,30px);color:var(--c);text-shadow:0 0 14px var(--c)}
+.sbox .story{color:var(--dim);margin:8px 0 18px}
+.lvls{display:grid;gap:12px}
+.lv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.lv .num{width:50px;height:50px;border-radius:12px;display:grid;place-items:center;font-family:Orbitron;font-weight:900;font-size:20px;border:2px solid var(--c);color:var(--c)}
+.lv h3{font-size:1em;margin-bottom:3px}.lv p{margin:0;color:var(--dim);font-size:.9em}
+.lv.lock{opacity:.5}
+.lv .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.stars{display:inline-flex;gap:2px;vertical-align:middle}.stars svg{width:18px;height:18px}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--c,var(--cy)),#fff);box-shadow:0 0 10px var(--c,var(--cy))}
+@media(max-width:700px){.map{height:auto;min-height:0;padding:18px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 6px}.map svg.rails{display:none}.node{position:relative;transform:none;left:auto!important;top:auto!important;width:100%}.node.boss{grid-column:1/-1}.lv{grid-template-columns:auto minmax(0,1fr)}.lv .acts{grid-column:1/-1;justify-content:stretch}.lv .acts .btn{flex:1}}
+</style>
+<section class="screen" id="scr-hub">
+  <header class="topbar" id="tb-hub"></header>
+  <div class="hubwrap">
+    <div class="hubhead"><div><h1>Carte du Grid</h1><p id="hubmsg">Choisis un secteur. Les secteurs se débloquent dans l'ordre du cours.</p></div></div>
+    <div class="map" id="map"></div>
+  </div>
+  <div class="sector" id="sector"><div class="panel sbox" id="sbox"></div></div>
+</section>
+
+<!-- =============== NIVEAU =============== -->
+<style>
+.hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hud .lvname{font-family:Orbitron;font-weight:700;font-size:clamp(14px,1.6vw,17px)}
+.hud .lvname small{display:block;font-family:"Atkinson Hyperlegible";font-weight:400;color:var(--c);font-size:.78em;letter-spacing:.06em}
+.lives{display:flex;gap:6px}
+.cell{width:22px;height:34px;border-radius:5px;border:2px solid var(--mg);position:relative;box-shadow:0 0 10px rgba(255,62,165,.5)}
+.cell::before{content:"";position:absolute;top:-6px;left:5px;width:8px;height:4px;border-radius:2px 2px 0 0;background:var(--mg)}
+.cell::after{content:"";position:absolute;inset:3px;border-radius:2px;background:linear-gradient(180deg,#ff8fcf,var(--mg))}
+.cell.dead{border-color:#3a3f5c;box-shadow:none}.cell.dead::after{background:transparent}.cell.dead::before{background:#3a3f5c}
+.cell.boom{animation:boom .6s}
+@keyframes boom{30%{transform:scale(1.5);filter:brightness(2)}}
+.pips{display:flex;gap:5px;flex-wrap:wrap}
+.pip{width:26px;height:8px;border-radius:4px;background:rgba(255,255,255,.12)}
+.pip.cur{background:var(--w);box-shadow:0 0 8px var(--w)}.pip.ok{background:var(--ok)}.pip.ko{background:var(--rd)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(14px,2vw,24px);align-items:start}
+.qcard{padding:clamp(16px,2.4vw,26px);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.qhead h2{font-size:clamp(17px,2vw,21px);color:var(--c)}
+.ctx{font-size:1.05em}
+.fig{position:relative;width:100%;margin:14px 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#020512;touch-action:manipulation}
+.fig canvas{display:block;width:100%;height:100%}
+.fig .coord{position:absolute;pointer-events:none;padding:2px 8px;border-radius:8px;background:rgba(4,8,22,.9);border:1px solid var(--cy);font-size:13px;color:var(--w);display:none;white-space:nowrap}
+.log{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.log li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:10px 12px;border-radius:12px;background:rgba(77,255,176,.06);border:1px solid rgba(77,255,176,.28)}
+.log li.ko{background:rgba(255,75,75,.07);border-color:rgba(255,75,75,.35)}
+.log .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;background:var(--ok);color:#022}
+.log li.ko .ic{background:var(--rd);color:#fff}
+.log .lq{font-size:.86em;color:var(--dim)}.log .la{margin-top:2px;overflow-x:auto}
+.step{margin-top:16px;padding:16px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--c) 60%,transparent);background:rgba(255,255,255,.025)}
+.step .sq{font-weight:700;margin-bottom:12px}
+.fields{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.15em}
+.fld{width:5.2em;min-height:48px;text-align:center;border-radius:10px;border:2px solid rgba(46,242,255,.5);background:rgba(2,8,22,.9);color:var(--w);font:inherit;font-size:18px;padding:4px}
+.fld:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px rgba(46,242,255,.3)}
+.fld.bad{border-color:var(--rd)}
+.vecw{display:inline-flex;align-items:center;gap:6px}
+.par{display:inline-flex;align-items:stretch;gap:2px}
+.par .col{display:flex;flex-direction:column;gap:6px}
+.par .pl,.par .pr{width:12px;border:3px solid var(--ink);border-radius:50%}
+.par .pl{border-right:0;border-top-right-radius:0;border-bottom-right-radius:0;border-radius:60% 0 0 60%/50% 0 0 50%}
+.par .pr{border-left:0;border-radius:0 60% 60% 0/0 50% 50% 0}
+.prev{margin-top:10px;color:var(--dim);font-size:.92em;min-height:1.6em}
+.kp{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.kp button{min-width:46px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:700}
+.sact{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.opt{min-height:56px;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(46,242,255,.4);background:rgba(2,8,22,.75);text-align:left;font-size:1.02em;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--w)}
+.opt.sel{border-color:var(--mg);background:rgba(255,62,165,.14);box-shadow:0 0 14px rgba(255,62,165,.35)}
+.opt.no{opacity:.38;border-color:var(--rd);pointer-events:none;text-decoration:line-through}
+.opt.good{border-color:var(--ok);background:rgba(77,255,176,.12)}
+.hintbox,.solbox{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.97em}
+.hintbox{background:rgba(255,176,46,.09);border:1px solid rgba(255,176,46,.5)}
+.hintbox b{color:var(--or)}
+.solbox{background:rgba(255,75,75,.08);border:1px solid rgba(255,75,75,.45)}
+.solbox b{color:#ff9a9a}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.done{margin-top:16px;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(77,255,176,.16),rgba(46,242,255,.06));border:1px solid rgba(77,255,176,.5);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.done b{flex:1;min-width:180px}
+.side{position:sticky;top:90px;display:grid;gap:12px}
+.vekbox{padding:16px;display:grid;gap:10px;justify-items:center}
+.vekbox .vk{width:170px;cursor:pointer}
+.bubble{position:relative;width:100%;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--cy);font-size:.95em;box-shadow:0 0 18px rgba(46,242,255,.2)}
+.bubble::before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;background:var(--panel2);border-left:1px solid var(--cy);border-top:1px solid var(--cy);transform:translateX(-50%) rotate(45deg)}
+.bubble .who{font-family:Orbitron;font-size:.72em;letter-spacing:.14em;color:var(--cy);display:block;margin-bottom:4px}
+.bubble.warn{border-color:var(--or)}.bubble.warn::before{border-color:var(--or)}
+.bubble.bad{border-color:var(--rd)}.bubble.bad::before{border-color:var(--rd)}
+.bubble.good{border-color:var(--ok)}.bubble.good::before{border-color:var(--ok)}
+@media(max-width:860px){.game{grid-template-columns:1fr}.side{position:static;order:-1}.vekbox{grid-template-columns:90px minmax(0,1fr);align-items:center;justify-items:start}.vekbox .vk{width:90px}.bubble::before{top:50%;left:-9px;transform:translateY(-50%) rotate(-45deg)}.side .btn{width:100%}}
+</style>
+<section class="screen" id="scr-level">
+  <header class="topbar hud" id="hud"></header>
+  <div class="wrap game">
+    <main><div class="panel qcard" id="qcard"></div></main>
+    <aside class="side">
+      <div class="panel vekbox"><div class="vk" id="vek" title="Clique sur VEKTOR pour une astuce"></div><div class="bubble" id="bubble"></div></div>
+      <button class="btn" id="helpbtn">Aide : la méthode du cours</button>
+    </aside>
+  </div>
+</section>
+
+<!-- =============== PROFIL =============== -->
+<style>
+.prof{display:grid;grid-template-columns:300px minmax(0,1fr);gap:clamp(14px,2vw,24px);align-items:start}
+.pid{padding:22px;display:grid;gap:12px;justify-items:center;text-align:center}
+.pid .av{width:150px;height:150px}
+.pid h2{font-size:22px;overflow-wrap:anywhere}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.kpi{padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.kpi b{display:block;font-family:Orbitron;font-size:20px;color:var(--cy)}.kpi span{font-size:.75em;color:var(--dim)}
+.wcards{display:grid;gap:14px}
+.wc{padding:16px 18px;border-left:4px solid var(--c)}
+.wc header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wc h3{color:var(--c);font-size:1.02em}
+.wc .pct{margin-left:auto;font-family:Orbitron;font-weight:700;color:var(--c)}
+.lrow{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr) 52px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:.93em}
+.lrow .bar{margin:0}.lrow .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+.legend{font-size:.85em;color:var(--dim);margin:0 0 10px}
+@media(max-width:860px){.prof{grid-template-columns:1fr}.lrow{grid-template-columns:minmax(0,1fr) auto;}.lrow .bar{grid-column:1/-1}.lrow .v{display:none}}
+</style>
+<section class="screen" id="scr-profile">
+  <header class="topbar" id="tb-prof"></header>
+  <div class="wrap prof" id="profbody"></div>
+</section>
+</div>
+
+<!-- =============== MODALE =============== -->
+<style>
+.modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(2,4,12,.78);padding:14px}
+.modal.on{display:grid}
+.mcard{width:min(760px,100%);max-height:92vh;overflow:auto;padding:clamp(18px,3vw,30px);border-color:var(--c,var(--cy));animation:pop .25s}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.mcard h2{font-size:clamp(20px,2.6vw,26px);color:var(--c,var(--cy));margin-bottom:6px;text-shadow:0 0 12px var(--c,var(--cy))}
+.mcard .kick{font-family:Orbitron;font-size:.75em;letter-spacing:.18em;color:var(--dim)}
+.mbox{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.mbox.def{border-color:var(--c,var(--cy));background:color-mix(in srgb,var(--c,var(--cy)) 9%,transparent)}
+.mbox.warn{border-color:var(--or);background:rgba(255,176,46,.07)}
+.mbox ol{margin:6px 0 0;padding-left:1.3em}.mbox li{margin:4px 0}
+.tip{display:block;margin-top:8px;padding-left:10px;border-left:3px solid var(--or);color:#d7e3f5;font-size:.95em}
+.mfoot{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+.res{text-align:center}
+.bigstars{display:flex;justify-content:center;gap:10px;margin:16px 0}
+.bigstars svg{width:62px;height:62px}
+.bigstars svg.on{animation:starin .5s both}
+.stars svg.on,.bigstars svg.on{filter:drop-shadow(0 0 5px #ffd23e)}
+@keyframes starin{from{transform:scale(0) rotate(-90deg)}}
+.resk{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:10px 18px;border-radius:12px;background:var(--panel2);border:1px solid var(--lm);color:var(--w);display:none}
+</style>
+<div class="modal" id="modal"><div class="panel mcard" id="mcard"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+{
+/* ================= RENDU LaTeX (KaTeX) ================= */
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function M(s) {
+  if (!window.katex) return '<code class="rawtex">' + escH(s) + '</code>';
+  try { return window.katex.renderToString(s, { throwOnError: false, strict: 'ignore' }); } catch (e) { return '<code class="rawtex">' + escH(s) + '</code>'; }
+}
+function MD(s) {
+  if (!window.katex) return '<div class="md"><code class="rawtex">' + escH(s) + '</code></div>';
+  try { return '<div class="md">' + window.katex.renderToString(s, { throwOnError: false, strict: 'ignore', displayMode: true }) + '</div>'; } catch (e) { return '<div class="md"><code>' + escH(s) + '</code></div>'; }
+}
+
+/* ================= MATH CORE : fractions, formatage LaTeX, hasard ================= */
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; }
+class F {
+  constructor(n, d = 1) {
+    if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) throw new Error('Fraction invalide');
+    if (d < 0) { n = -n; d = -d; }
+    const g = gcd(n, d); this.n = n / g; this.d = d / g;
+    if (this.n === 0) { this.n = 0; this.d = 1; }
+  }
+  static of(x) { return x instanceof F ? x : new F(x, 1); }
+  add(o) { o = F.of(o); return new F(this.n * o.d + o.n * this.d, this.d * o.d); }
+  sub(o) { o = F.of(o); return new F(this.n * o.d - o.n * this.d, this.d * o.d); }
+  mul(o) { o = F.of(o); return new F(this.n * o.n, this.d * o.d); }
+  div(o) { o = F.of(o); if (o.n === 0) throw new Error('Division par 0'); return new F(this.n * o.d, this.d * o.n); }
+  neg() { return new F(-this.n, this.d); }
+  abs() { return new F(Math.abs(this.n), this.d); }
+  eq(o) { o = F.of(o); return this.n === o.n && this.d === o.d; }
+  isZero() { return this.n === 0; }
+  isInt() { return this.d === 1; }
+  sign() { return Math.sign(this.n); }
+  val() { return this.n / this.d; }
+  tex() { if (this.d === 1) return String(this.n); return (this.n < 0 ? '-' : '') + '\\frac{' + Math.abs(this.n) + '}{' + this.d + '}'; }
+  /* écriture décimale française si possible (dénominateur 2^a 5^b) */
+  dec() {
+    let d = this.d; while (d % 2 === 0) d /= 2; while (d % 5 === 0) d /= 5;
+    if (d !== 1) return this.tex();
+    let s = String(+(this.val().toFixed(8)));
+    return s.replace('.', '{,}');
+  }
+  static parse(str) {
+    if (str == null) return null;
+    let s = String(str).trim().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/,/g, '.').replace(/%$/, '');
+    if (s === '' || s === '+' || s === '-') return null;
+    const num = '[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
+    const re = new RegExp('^(' + num + ')(?:/(' + num + '))?$');
+    const m = s.match(re); if (!m) return null;
+    const toF = t => { let sg = 1; if (t[0] === '-') { sg = -1; t = t.slice(1); } else if (t[0] === '+') t = t.slice(1);
+      const [w, f = ''] = t.split('.'); const n = parseInt((w || '0') + f, 10); return new F(sg * n, Math.pow(10, f.length)); };
+    try { const a = toF(m[1]); if (m[2] === undefined) return a; const b = toF(m[2]); if (b.isZero()) return null; return a.div(b); }
+    catch (e) { return null; }
+  }
+}
+const fr = (n, d = 1) => new F(n, d);
+const T = x => (typeof x === 'string' ? x : F.of(x).tex());                       // nombre en LaTeX
+const TP = x => { if (typeof x === 'string') return x; x = F.of(x); return x.n < 0 ? '\\left(' + x.tex() + '\\right)' : x.tex(); }; // avec parenthèses si négatif
+/* combinaison linéaire : [[coef,'x'],[coef,'y'],[coef,'']] */
+function lin(terms) {
+  let out = '';
+  for (const [c0, v] of terms) {
+    const c = F.of(c0); if (c.isZero()) continue;
+    const neg = c.n < 0, a = c.abs();
+    let body = v === '' ? a.tex() : (a.eq(1) ? v : a.tex() + v);
+    if (out === '') out = (neg ? '-' : '') + body; else out += (neg ? ' - ' : ' + ') + body;
+  }
+  return out === '' ? '0' : out;
+}
+const cartT = (a, b, c) => lin([[a, 'x'], [b, 'y'], [c, '']]) + ' = 0';
+const redT = (m, p) => 'y = ' + lin([[m, 'x'], [p, '']]);
+const ptT = (n, x, y) => n + '\\left(' + T(x) + '\\,;\\,' + T(y) + '\\right)';
+const vecT = (n, x, y) => n + '\\begin{pmatrix}' + T(x) + '\\\\ ' + T(y) + '\\end{pmatrix}';
+const vu = n => '\\vec{' + n + '}';
+const vAB = (A, B) => '\\overrightarrow{' + A + B + '}';
+
+/* hasard */
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const riNZ = (a, b) => { let v; do { v = ri(a, b); } while (v === 0); return v; };
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sgnPick = () => (Math.random() < .5 ? -1 : 1);
+/* direction irréductible */
+function randDir(maxX = 3, maxY = 3, allowAxis = false) {
+  let dx, dy;
+  do { dx = ri(allowAxis ? 0 : 1, maxX); dy = ri(-maxY, maxY); } while ((dx === 0 && dy === 0) || (!allowAxis && dy === 0) || gcd(dx, dy) !== 1);
+  return [dx, dy];
+}
+/* outils géométriques */
+const colin = (x1, y1, x2, y2) => F.of(x1).mul(y2).sub(F.of(y1).mul(x2)).isZero();
+const nonZeroV = (x, y) => !(F.of(x).isZero() && F.of(y).isZero());
+/* (a,b,c) proportionnel à (A,B,C) et non nul */
+function propEq(a, b, c, A, B, C) {
+  [a, b, c, A, B, C] = [a, b, c, A, B, C].map(F.of);
+  if (a.isZero() && b.isZero()) return false;
+  return a.mul(B).sub(b.mul(A)).isZero() && a.mul(C).sub(c.mul(A)).isZero() && b.mul(C).sub(c.mul(B)).isZero();
+}
+const onLine = (a, b, c, x, y) => F.of(a).mul(x).add(F.of(b).mul(y)).add(c).isZero();
+/* droite entière passant par A(x,y) de direction (dx,dy) : a=dy, b=-dx */
+function lineFrom(x, y, dx, dy) { const a = dy, b = -dx, c = -(a * x + b * y); const g = gcd(gcd(a, b), c); let s = 1; if (a < 0 || (a === 0 && b < 0)) s = -1; return [s * a / g, s * b / g, s * c / g]; }
+
+/* ================= CONTENU : méthodes + générateurs d'exercices ================= */
+/* M(tex) = maths en ligne, MD(tex) = maths centrées (définies dans render.js) */
+const addC = x => (F.of(x).isZero() ? '' : plusT(T(x)));
+const plusT = s => (s.startsWith('-') ? ' - ' + s.slice(1) : ' + ' + s);
+const NAMES = ['A', 'B', 'C', 'D', 'E', 'M', 'N', 'P', 'R', 'S'];
+const inView = (x, y, v = [-6, 6, -5, 5]) => x >= v[0] && x <= v[1] && y >= v[2] && y <= v[3];
+const V0 = [-6, 6, -5, 5];
+/* mises en page de champs */
+const L_VEC = (pre, i = 'x', j = 'y') => [{ vec: [i, j], pre }];
+const L_CART = [{ f: 'a' }, { t: 'x\\;+' }, { f: 'b' }, { t: 'y\\;+' }, { f: 'c' }, { t: '=0' }];
+const L_RED = [{ t: 'y=' }, { f: 'm' }, { t: 'x\\;+' }, { f: 'p' }];
+const L_PT = n => [{ t: n + '\\Big(' }, { f: 'x' }, { t: ';' }, { f: 'y' }, { t: '\\Big)' }];
+const L_ONE = (pre, id = 'v', post) => post ? [{ t: pre }, { f: id }, { t: post }] : [{ t: pre }, { f: id }];
+const showCart = A => cartT(A.a, A.b, A.c);
+const showRed = A => redT(A.m, A.p);
+/* lignes de calcul : a×x + b×y + c */
+function evalT(a, b, c, x, y) {
+  const parts = [];
+  if (!F.of(a).isZero()) parts.push(T(a) + ' \\times ' + TP(x));
+  if (!F.of(b).isZero()) parts.push(T(b) + ' \\times ' + TP(y));
+  if (!F.of(c).isZero()) parts.push(T(c));
+  return parts.map((p, i) => i === 0 ? p : plusT(p)).join('');
+}
+const evalV = (a, b, c, x, y) => F.of(a).mul(x).add(F.of(b).mul(y)).add(c);
+function solAB(nA, A, nB, B) {
+  return vAB(nA, nB) + '\\begin{pmatrix}' + T(B[0]) + ' - ' + TP(A[0]) + '\\\\ ' + T(B[1]) + ' - ' + TP(A[1]) + '\\end{pmatrix} = '
+    + vecT('', F.of(B[0]).sub(A[0]), F.of(B[1]).sub(A[1]));
+}
+function randPt(r = 4, ry = 4) { return [ri(-r, r), ri(-ry, ry)]; }
+/* points entiers d'une droite (a,b,c entiers) dans la vue */
+function latticeOn(a, b, c, v = V0) {
+  const out = []; for (let x = v[0]; x <= v[1]; x++) for (let y = v[2]; y <= v[3]; y++) if (a * x + b * y + c === 0) out.push([x, y]); return out;
+}
+/* droite entière aléatoire avec au moins n points entiers visibles */
+function randIntLine(opt = {}) {
+  const { maxD = 3, axis = false, minPts = 3 } = opt;
+  for (let k = 0; k < 500; k++) {
+    let dx, dy;
+    if (axis && Math.random() < .2) { [dx, dy] = pick([[0, 1], [1, 0]]); } else[dx, dy] = randDir(maxD, maxD);
+    const [x, y] = randPt(3, 3);
+    let [a, b, c] = lineFrom(x, y, dx, dy);
+    if (Math.random() < .35) { a = -a; b = -b; c = -c; }
+    if (opt.needB && b === 0) continue; if (opt.needA && a === 0) continue;
+    if (opt.needC && c === 0) continue;
+    if (latticeOn(a, b, c).length >= minPts) return [a, b, c];
+  }
+  return [2, -3, 1];
+}
+const mkHint = (...s) => s.join(' ');
+
+/* ======================== MÉTHODES (pop-up) ======================== */
+const METHODS = {
+  A: {
+    title: 'Vecteur directeur d\'une droite',
+    html: () => `
+    <div class="mbox def"><b>Définition.</b> Si ${M('A')} et ${M('B')} sont deux points distincts d'une droite ${M('d')}, alors ${M(vAB('A', 'B'))} est un <b>vecteur directeur</b> de ${M('d')}, de même que <b>tout vecteur colinéaire</b> à ${M(vAB('A', 'B'))} (non nul).</div>
+    <div class="mbox"><b>Calcul.</b> ${MD('\\overrightarrow{AB}\\begin{pmatrix} x_B - x_A \\\\ y_B - y_A \\end{pmatrix}')}<span class="tip">« Arrivée moins départ ».</span></div>
+    <div class="mbox"><b>Depuis une équation cartésienne.</b> La droite d'équation ${M('ax+by+c=0')} a pour vecteur directeur ${MD('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')}
+    <span class="tip">Exemple : ${M('3x-5=0')} : ici ${M('a=3')} et ${M('b=0')} (pas de ${M('y')}) donc ${M(vecT(vu('u'), 0, 3))}.</span></div>
+    <div class="mbox"><b>Colinéarité.</b> ${M('\\vec{u}\\begin{pmatrix} x \\\\ y \\end{pmatrix}')} et ${M('\\vec{v}\\begin{pmatrix} x\' \\\\ y\' \\end{pmatrix}')} sont colinéaires ${M('\\iff \\det(\\vec{u};\\vec{v}) = xy\' - yx\' = 0')}.
+    <span class="tip">Une droite a une <b>infinité</b> de vecteurs directeurs : ${M(vecT('', 2, -3))}, ${M(vecT('', 4, -6))}, ${M(vecT('', -2, 3))}… dirigent la même droite.</span></div>`
+  },
+  B: {
+    title: 'Équation cartésienne & appartenance',
+    html: () => `
+    <div class="mbox def"><b>Propriété.</b> Avec ${M('(a;b)\\neq(0;0)')}, l'ensemble des points ${M('M(x;y)')} tels que ${M('ax+by+c=0')} est une droite de vecteur directeur ${M(vecT(vu('u'), '-b', 'a').replace('-b', '-b'))}.</div>
+    <div class="mbox"><b>Méthode 1 — un point ${M('A')} et un vecteur ${M('\\vec{u}')}.</b>
+      <ol><li>On lit ${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')} : ${M('a')} = 2<sup>e</sup> coordonnée, ${M('b')} = <b>l'opposé</b> de la 1<sup>re</sup>.</li>
+      <li>On écrit ${M('ax+by+c=0')} et on remplace ${M('x')} et ${M('y')} par les coordonnées de ${M('A')} pour trouver ${M('c')}.</li></ol>
+      <span class="tip">Ex. : ${M('A(-1;2)')}, ${M(vecT(vu('u'), 1, 4))} : ${M('a=4,\\ b=-1')} ; ${M('4\\times(-1)-1\\times 2+c=0')} donc ${M('c=6')} : ${M('4x-y+6=0')}.</span></div>
+    <div class="mbox"><b>Deux points ${M('A')} et ${M('B')}</b> : on calcule d'abord ${M('\\overrightarrow{AB}')}, puis on applique la méthode 1.</div>
+    <div class="mbox"><b>Appartenance.</b> ${M('M\\in d')} ${M('\\iff')} ses coordonnées vérifient l'équation : on remplace ${M('x')} et ${M('y')}, on doit trouver ${M('0')}.
+    <span class="tip">${M('A(-2;1)')} et ${M('3x+2y+4=0')} : ${M('3\\times(-2)+2\\times1+4=0')} donc ${M('A\\in d')}.</span></div>
+    <div class="mbox"><b>Toutes les équations proportionnelles conviennent :</b> ${M('2x-3y+1=0')} et ${M('-4x+6y-2=0')} décrivent la même droite.</div>`
+  },
+  C: {
+    title: 'Représenter une droite',
+    html: () => `
+    <div class="mbox"><b>Méthode « deux points ».</b> On choisit deux valeurs de ${M('x')} (ou de ${M('y')}) et on calcule l'autre coordonnée. Astuce : ${M('x=0')} puis ${M('y=0')}.
+      <span class="tip">${M('2x+3y-6=0')} : si ${M('x=0')}, ${M('3y=6')} donc ${M('y=2')} → ${M('(0;2)')}. Si ${M('y=0')}, ${M('x=3')} → ${M('(3;0)')}.</span></div>
+    <div class="mbox"><b>Méthode « point + vecteur ».</b> On place un point de la droite, puis on trace un représentant d'un vecteur directeur ${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')}.</div>
+    <div class="mbox"><b>Équation réduite ${M('y=mx+p')}.</b> On part de ${M('(0;p)')} sur l'axe des ordonnées, puis on suit le vecteur ${M(vecT('', 1, 'm'))}.
+      <span class="tip">Si ${M('m=-\\frac{2}{3}')}, on prend plutôt ${M(vecT('', 3, -2))} : 3 carreaux à droite, 2 vers le bas.</span></div>
+    <div class="mbox warn"><b>Pièges !</b> ${M('x=k')} : droite <b>verticale</b> (vecteur ${M(vecT('', 0, 1))}). ${M('y=p')} : droite <b>horizontale</b> (vecteur ${M(vecT('', 1, 0))}).</div>
+    <div class="mbox"><b>Dans le jeu :</b> clique sur deux nœuds de la grille (le 2<sup>e</sup> clic peut être la pointe du vecteur). Le laser s'allume si tes deux points sont sur la droite.</div>`
+  },
+  D: {
+    title: 'Équation réduite & coefficient directeur',
+    html: () => `
+    <div class="mbox def"><b>Propriété.</b> Toute droite non verticale a une équation réduite ${M('y=mx+p')} : ${M('m')} est le <b>coefficient directeur</b> (pente), ${M('p')} l'<b>ordonnée à l'origine</b>. Une droite verticale a une équation ${M('x=k')}.</div>
+    <div class="mbox"><b>Lecture graphique.</b> 1) On lit ${M('p')} : la droite coupe l'axe des ordonnées en ${M('(0;p)')}. 2) On avance de 1 vers la droite : la droite monte (ou descend) de ${M('m')}. ${M(vecT(vu('u'), 1, 'm'))} est un vecteur directeur.</div>
+    <div class="mbox"><b>Par le calcul.</b> Si ${M('x_A\\neq x_B')} : ${MD('m=\\frac{\\Delta y}{\\Delta x}=\\frac{y_B-y_A}{x_B-x_A}')} puis on remplace ${M('x')} et ${M('y')} par les coordonnées de ${M('A')} dans ${M('y=mx+p')} pour trouver ${M('p')}. Si ${M('x_A=x_B')}, la droite est verticale : ${M('x=x_A')}.</div>
+    <div class="mbox"><b>Cartésienne → réduite.</b> Si ${M('b\\neq0')} : ${M('by=-ax-c')} donc ${M('y=-\\frac{a}{b}x-\\frac{c}{b}')}. Si ${M('b=0')} : ${M('x=-\\frac{c}{a}')}.</div>
+    <div class="mbox"><b>Signe de ${M('m')}.</b> ${M('m>0')} : la droite monte ; ${M('m<0')} : elle descend ; ${M('m=0')} : elle est horizontale.</div>
+    <div class="mbox"><b>Pourcentage.</b> Une pente de ${M('12\\,\\%')} signifie qu'on monte de 12 m pour 100 m à l'horizontale : ${M('m=\\frac{12}{100}=0{,}12')}.</div>`
+  },
+  E: {
+    title: 'Positions relatives & intersection',
+    html: () => `
+    <div class="mbox def"><b>Avec les vecteurs.</b> Deux droites sont parallèles (éventuellement confondues) ${M('\\iff')} un vecteur directeur de l'une est colinéaire à un vecteur directeur de l'autre. Sinon elles sont <b>sécantes</b>.</div>
+    <div class="mbox"><b>Avec les équations cartésiennes</b> ${M('ax+by+c=0')} et ${M("a'x+b'y+c'=0")} : on calcule ${MD("\\det(\\vec{u};\\vec{u}')=ab'-a'b")}${M('=0')} : parallèles (confondues si, en plus, les coefficients ${M("c")} et ${M("c'")} suivent la même proportion). ${M('\\neq 0')} : sécantes.</div>
+    <div class="mbox"><b>Avec les équations réduites</b> ${M('y=mx+p')} et ${M("y=m'x+p'")} : parallèles ${M("\\iff m=m'")}. Si ${M("m\\neq m'")} : sécantes.</div>
+    <div class="mbox"><b>Point d'intersection.</b> On résout ${M("mx+p=m'x+p'")} pour trouver ${M('x')}, puis on remplace dans une équation pour avoir ${M('y')}.
+      <span class="tip">${M('y=-x-1')} et ${M('y=2x-7')} : ${M('-x-1=2x-7\\iff -3x=-6\\iff x=2')} puis ${M('y=-2-1=-3')} : ${M('K(2;-3)')}.</span>
+      <span class="tip">Avec une droite ${M('x=k')} : on a directement ${M('x=k')}, on remplace dans l'autre équation.</span></div>
+    <div class="mbox"><b>Droite parallèle passant par un point.</b> Même coefficient directeur ${M('m')} (ou mêmes ${M('a')} et ${M('b')}), on calcule le nouveau ${M('p')} (ou ${M("c'")}) avec le point.</div>`
+  },
+  Z: {
+    title: 'Le Noyau : révision générale',
+    html: () => `
+    <div class="mbox def">Le Noyau mélange <b>tout le chapitre</b> : cours à compléter, vecteurs directeurs, équations cartésiennes et réduites, tracés et intersections.</div>
+    <div class="mbox"><b>Les 6 réflexes du Runner :</b><ol>
+    <li>${M('\\overrightarrow{AB}\\begin{pmatrix} x_B-x_A \\\\ y_B-y_A\\end{pmatrix}')}</li>
+    <li>${M('ax+by+c=0')} → ${M('\\vec{u}\\begin{pmatrix} -b \\\\ a\\end{pmatrix}')}</li>
+    <li>${M('M\\in d')} : on remplace, on doit trouver ${M('0')}.</li>
+    <li>${M('m=\\frac{y_B-y_A}{x_B-x_A}')}, ${M('p')} = ordonnée à l'origine, ${M(vecT(vu('u'), 1, 'm'))}.</li>
+    <li>Parallèles ${M("\\iff m=m'")} ${M('\\iff \\det(\\vec{u};\\vec{u}\')=0')}.</li>
+    <li>Intersection : ${M("mx+p=m'x+p'")}.</li></ol></div>
+    <div class="mbox warn">Aucun indice de méthode supplémentaire n'est caché ici… mais VEKTOR reste à tes côtés.</div>`
+  }
+};
+
+/* ======================== MONDE A : VECTEUR DIRECTEUR ======================== */
+function gA_read() {
+  const [dx, dy] = randDir(3, 3);
+  let x, y; do { x = ri(-5, 3); y = ri(-4, 4); } while (!inView(x + dx, y + dy, [-5, 5, -4, 4]));
+  const [a, b, c] = lineFrom(x, y, dx, dy);
+  return {
+    title: 'Calibrage du canon', ctx: `Le laser traverse deux nœuds lumineux du quadrillage. Règle le propulseur ${M('\\vec{u}')} pour qu'il suive exactement le faisceau.`,
+    fig: { view: V0, lines: [{ a, b, c, col: 'c' }], pts: [{ x, y, col: 'w' }, { x: x + dx, y: y + dy, col: 'w' }] },
+    steps: [{
+      type: 'fields', q: `Donne les coordonnées d'un vecteur directeur ${M('\\vec{u}')} de la droite.`, layout: L_VEC(vu('u')),
+      check: A => !nonZeroV(A.x, A.y) || !colin(A.x, A.y, dx, dy) ? false : ((A.x.eq(dx) && A.y.eq(dy)) || (A.x.eq(-dx) && A.y.eq(-dy)) ? { ok: true, bonus: 'Bonus : c\'est la forme la plus simple !' } : true),
+      hint: `Pars du nœud de gauche et va jusqu'au nœud de droite : compte le déplacement <b>horizontal</b> (1<sup>re</sup> coordonnée), puis le déplacement <b>vertical</b> (2<sup>e</sup> coordonnée, négative si on descend).`,
+      sol: `D'un nœud à l'autre, on avance de ${M(T(dx))} horizontalement et de ${M(T(dy))} verticalement : ${M(vecT(vu('u'), dx, dy))}. Tout vecteur colinéaire non nul convient aussi, par exemple ${M(vecT('', 2 * dx, 2 * dy))}.`
+    }]
+  };
+}
+function gA_two() {
+  let A, B; do { A = randPt(5, 5); B = randPt(5, 5); } while (A[0] === B[0] && A[1] === B[1]);
+  const ux = B[0] - A[0], uy = B[1] - A[1];
+  return {
+    title: 'Deux balises', ctx: `Le rail d'énergie relie les balises ${M(ptT('A', A[0], A[1]))} et ${M(ptT('B', B[0], B[1]))}.`,
+    steps: [{
+      type: 'fields', q: `Calcule les coordonnées du vecteur ${M(vAB('A', 'B'))}, vecteur directeur de la droite ${M('(AB)')}.`, layout: L_VEC(vAB('A', 'B')),
+      check: R => R.x.eq(ux) && R.y.eq(uy),
+      hint: `${M('\\overrightarrow{AB}\\begin{pmatrix} x_B - x_A \\\\ y_B - y_A \\end{pmatrix}')} : « arrivée moins départ ». Attention aux nombres négatifs : ${M('3-(-2)=3+2')}.`,
+      sol: MD(solAB('A', A, 'B', B))
+    }]
+  };
+}
+function gA_eq(kind) {
+  kind = kind || pick(['gen', 'gen', 'b0', 'a0', 'c0']);
+  let a, b, c;
+  if (kind === 'b0') { a = riNZ(-6, 6); b = 0; c = riNZ(-9, 9); }
+  else if (kind === 'a0') { a = 0; b = riNZ(-6, 6); c = riNZ(-9, 9); }
+  else { a = riNZ(-6, 6); b = riNZ(-6, 6); c = kind === 'c0' ? 0 : riNZ(-9, 9); }
+  const ux = -b, uy = a;
+  const extra = kind === 'b0' ? ` Il n'y a pas de ${M('y')} dans l'équation : cela signifie que ${M('b=0')}.` : kind === 'a0' ? ` Il n'y a pas de ${M('x')} dans l'équation : cela signifie que ${M('a=0')}.` : '';
+  return {
+    title: 'Champ de force', ctx: `Une barrière laser ${M('d')} est programmée par l'équation cartésienne ${MD(cartT(a, b, c))}`,
+    steps: [{
+      type: 'fields', q: `Donne un vecteur directeur ${M('\\vec{u}')} de ${M('d')}.`, layout: L_VEC(vu('u')),
+      check: A => nonZeroV(A.x, A.y) && colin(A.x, A.y, ux, uy),
+      hint: `Pour ${M('ax+by+c=0')}, un vecteur directeur est ${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')}. Repère bien ${M('a')} (devant ${M('x')}) et ${M('b')} (devant ${M('y')}, avec son signe).${extra}`,
+      sol: `Ici ${M('a=' + T(a))} et ${M('b=' + T(b))}, donc ${M(vecT(vu('u'), '-\\left(' + T(b) + '\\right)', T(a)) + '=' + vecT('', ux, uy))}. Tout vecteur colinéaire convient aussi.`
+    }]
+  };
+}
+function gA_multi() {
+  let a, b, opts;
+  for (; ;) {
+    a = riNZ(-5, 5); b = riNZ(-5, 5); if (Math.abs(a) === Math.abs(b)) continue;
+    const k = pick([2, -1, 3, -2]);
+    const cand = [[-b, a], [k * -b, k * a], [a, b], [-b, -a]];
+    const keys = cand.map(v => v.join(',')); if (new Set(keys).size < 4) continue;
+    opts = cand.map(v => ({ h: M(vecT('', v[0], v[1])), ok: colin(v[0], v[1], -b, a) }));
+    if (opts.some(o => o.ok) && opts.some(o => !o.ok)) break;
+  }
+  const c = riNZ(-8, 8);
+  const good = opts.filter(o => o.ok).map(o => o.h).join(' et ');
+  return {
+    title: 'Test de colinéarité', ctx: `Le faisceau ${M('d')} a pour équation ${MD(cartT(a, b, c))}`,
+    steps: [{
+      type: 'multi', q: `Sélectionne <b>tous</b> les vecteurs qui dirigent ${M('d')}.`, options: shuffle(opts),
+      hint: `Commence par trouver ${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')}, puis garde les vecteurs colinéaires à ${M('\\vec{u}')} (on passe de l'un à l'autre en multipliant les deux coordonnées par un même nombre). Attention au piège ${M('(a\\,;\\,b)')} !`,
+      sol: `${M(vecT(vu('u'), -b, a))} dirige ${M('d')}. Les bons vecteurs sont ceux qui lui sont colinéaires : ${good}.`
+    }]
+  };
+}
+function gA_twoDiff() {
+  const [a, b, c] = randIntLine({ needA: true, needB: true });
+  const ux = -b, uy = a;
+  return {
+    title: 'Double propulseur', ctx: `Le rail ${M('d')} a pour équation ${MD(cartT(a, b, c))} Une droite possède une infinité de vecteurs directeurs…`,
+    steps: [{
+      type: 'fields', q: `Donne <b>deux</b> vecteurs directeurs ${M('\\vec{u}')} et ${M('\\vec{v}')} <b>différents</b> de ${M('d')}.`,
+      layout: [{ vec: ['x1', 'y1'], pre: vu('u') }, { t: '\\qquad' }, { vec: ['x2', 'y2'], pre: vu('v') }],
+      check: A => nonZeroV(A.x1, A.y1) && nonZeroV(A.x2, A.y2) && colin(A.x1, A.y1, ux, uy) && colin(A.x2, A.y2, ux, uy) && !(A.x1.eq(A.x2) && A.y1.eq(A.y2)),
+      hint: `Trouve d'abord ${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')}, puis multiplie ses deux coordonnées par un même nombre (par exemple ${M('2')} ou ${M('-1')}) pour obtenir ${M('\\vec{v}')}.`,
+      sol: `${M(vecT(vu('u'), ux, uy))} et par exemple ${M(vecT(vu('v'), 2 * ux, 2 * uy) + '=2\\vec{u}')}.`
+    }]
+  };
+}
+function gA_det() {
+  const x1 = riNZ(-5, 5), y1 = riNZ(-5, 5); let x2, y2;
+  if (Math.random() < .5) { const k = pick([2, -2, 3, -1, -3]); x2 = k * x1; y2 = k * y1; }
+  else { do { x2 = riNZ(-6, 6); y2 = riNZ(-6, 6); } while (x1 * y2 - y1 * x2 === 0); }
+  const det = x1 * y2 - y1 * x2;
+  return {
+    title: 'Propulseurs jumeaux', ctx: `Deux drones ont pour vecteurs de poussée ${M(vecT(vu('u'), x1, y1))} et ${M(vecT(vu('v'), x2, y2))}. Leurs trajectoires sont-elles parallèles ?`,
+    steps: [{
+      type: 'fields', q: `Calcule le déterminant ${M('\\det(\\vec{u};\\vec{v})')}.`, layout: L_ONE('\\det(\\vec{u};\\vec{v})='),
+      check: A => A.v.eq(det),
+      hint: `${M("\\det(\\vec{u};\\vec{v})=x\\times y'-y\\times x'")} : on fait « en croix » ${M('x_{\\vec u}\\times y_{\\vec v}')} moins ${M('y_{\\vec u}\\times x_{\\vec v}')}.`,
+      sol: MD('\\det(\\vec{u};\\vec{v})=' + T(x1) + '\\times ' + TP(y2) + ' - ' + TP(y1) + '\\times ' + TP(x2) + '=' + T(det))
+    }, {
+      type: 'qcm', q: `Conclusion :`, options: [{ h: `${M('\\vec u')} et ${M('\\vec v')} sont colinéaires : trajectoires parallèles`, ok: det === 0 }, { h: `${M('\\vec u')} et ${M('\\vec v')} ne sont pas colinéaires : trajectoires sécantes`, ok: det !== 0 }],
+      hint: `Le déterminant est nul ${M('\\iff')} les vecteurs sont colinéaires.`, sol: det === 0 ? `${M('\\det=0')} donc les vecteurs sont colinéaires.` : `${M('\\det=' + T(det) + '\\neq0')} donc les vecteurs ne sont pas colinéaires.`
+    }]
+  };
+}
+function kLine(r, b, c) { return '(k' + (r > 0 ? ' + ' : ' - ') + Math.abs(r) + ')x' + plusT(lin([[b, 'y'], [c, '']])) + ' = 0'; }
+function gA_kDir() {
+  const r = pick([1, -1, 2, -2, 3]); const wx = ri(1, 3), wy = riNZ(-4, 4); const s = pick([1, 1, -1, 2]);
+  const b = -s * wx, kr = s * wy, k = kr - r, c = riNZ(-7, 7);
+  const kexpr = 'k' + (r > 0 ? '+' : '-') + Math.abs(r);
+  const ok = '\\begin{pmatrix}' + T(-b) + '\\\\ ' + kexpr + '\\end{pmatrix}';
+  return {
+    title: 'Défi : paramètre inconnu', ctx: `La droite ${M("(d')")} a pour équation ${MD(kLine(r, b, c))} où ${M('k')} est un réel. On veut que ${M(vecT(vu('w'), wx, wy))} soit un vecteur directeur de ${M("(d')")}.`,
+    steps: [{
+      type: 'qcm', q: `Un vecteur directeur de ${M("(d')")} est :`, options: [
+        { h: M(ok), ok: true }, { h: M('\\begin{pmatrix}' + T(b) + '\\\\ ' + kexpr + '\\end{pmatrix}'), ok: false },
+        { h: M('\\begin{pmatrix}' + kexpr + '\\\\ ' + T(b) + '\\end{pmatrix}'), ok: false }, { h: M('\\begin{pmatrix}' + T(-b) + '\\\\ ' + T(c) + '\\end{pmatrix}'), ok: false }],
+      hint: `Ici ${M('a=' + kexpr)} (devant ${M('x')}) et ${M('b=' + T(b))} (devant ${M('y')}). On utilise ${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')}.`,
+      sol: `${M('\\vec{u}' + ok)}.`
+    }, {
+      type: 'fields', q: `Détermine ${M('k')} pour que ${M('\\vec{w}')} dirige ${M("(d')")}.`, layout: L_ONE('k='),
+      check: A => A.v.eq(k),
+      hint: `${M('\\vec{u}')} et ${M('\\vec{w}')} doivent être colinéaires : ${M('\\det(\\vec{u};\\vec{w})=0')}, c'est-à-dire ${M(T(-b) + '\\times ' + TP(wy) + ' - (' + kexpr + ')\\times ' + TP(wx) + '=0')}.`,
+      sol: MD(T(-b) + '\\times ' + TP(wy) + ' - (' + kexpr + ')\\times ' + TP(wx) + '=0 \\iff ' + kexpr + '=' + T(kr) + '\\iff k=' + T(k))
+    }]
+  };
+}
+function gA_kPt() {
+  const r = pick([1, -1, 2, -3]); const k = ri(-4, 5); let xe = riNZ(-3, 3), ye = ri(-4, 4); const b = riNZ(-4, 4);
+  const c = -((k + r) * xe + b * ye);
+  const kexpr = 'k' + (r > 0 ? '+' : '-') + Math.abs(r);
+  const K = b * ye + c; // (k+r)xe + K = 0
+  return {
+    title: 'Défi : régler le faisceau', ctx: `La droite ${M("(d')")} a pour équation ${MD(kLine(r, b, c))} où ${M('k')} est un réel.`,
+    steps: [{
+      type: 'fields', q: `Détermine ${M('k')} pour que le point ${M(ptT('E', xe, ye))} appartienne à ${M("(d')")}.`, layout: L_ONE('k='),
+      check: A => A.v.eq(k),
+      hint: `Remplace ${M('x')} par ${M(T(xe))} et ${M('y')} par ${M(T(ye))} dans l'équation : tu obtiens une équation d'inconnue ${M('k')} à résoudre.`,
+      sol: MD('(' + kexpr + ')\\times ' + TP(xe) + (K === 0 ? '' : plusT(T(K))) + '=0 \\iff ' + kexpr + '=' + T(fr(-K, xe)) + '\\iff k=' + T(k))
+    }]
+  };
+}
+
+/* ======================== MONDE B : ÉQUATION CARTÉSIENNE ======================== */
+function gB_test() {
+  const [a, b, c] = randIntLine({ needA: true, needB: true });
+  const pts = latticeOn(a, b, c); let P = pick(pts), on = true;
+  if (Math.random() < .55) { on = false; P = [P[0], P[1] + pick([1, -1, 2])]; }
+  const v = evalV(a, b, c, P[0], P[1]); const nm = pick(['A', 'B', 'R', 'S']);
+  return {
+    title: 'Vérification de balise', ctx: `Le faisceau ${M('d')} a pour équation ${M(cartT(a, b, c))}. Une balise est détectée en ${M(ptT(nm, P[0], P[1]))}.`,
+    steps: [{
+      type: 'fields', q: `Calcule ${M(lin([[a, 'x_' + nm], [b, 'y_' + nm], [c, '']]))}.`, layout: L_ONE('\\text{Résultat}='),
+      check: A => A.v.eq(v),
+      hint: `Remplace ${M('x')} par ${M(T(P[0]))} et ${M('y')} par ${M(T(P[1]))}. Mets des parenthèses autour des nombres négatifs et respecte les priorités (× avant +).`,
+      sol: MD(evalT(a, b, c, P[0], P[1]) + '=' + T(v))
+    }, {
+      type: 'qcm', q: `Donc :`, options: [{ h: M(nm + '\\in d'), ok: on }, { h: M(nm + '\\notin d'), ok: !on }],
+      hint: `Un point appartient à la droite si et seulement si on trouve exactement ${M('0')}.`,
+      sol: on ? `On trouve ${M('0')} : ${M(nm + '\\in d')}.` : `On trouve ${M(T(v) + '\\neq 0')} : ${M(nm + '\\notin d')}.`
+    }]
+  };
+}
+function gB_pick() {
+  for (; ;) {
+    const [a, b, c] = randIntLine({ needA: true, needB: true, minPts: 3 });
+    const on = shuffle(latticeOn(a, b, c, [-5, 5, -4, 4])); const nOn = ri(1, Math.min(3, on.length));
+    const chosen = on.slice(0, nOn);
+    const off = []; let guard = 0;
+    while (off.length < 4 - nOn && guard++ < 200) {
+      const base = pick(on); const q = [base[0] + pick([0, 1, -1]), base[1] + pick([1, -1, 2, -2])];
+      if (!inView(q[0], q[1], [-5, 5, -4, 4]) || a * q[0] + b * q[1] + c === 0) continue;
+      if ([...chosen, ...off].some(p => p[0] === q[0] && p[1] === q[1])) continue;
+      off.push(q);
+    }
+    if (off.length < 4 - nOn) continue;
+    const all = shuffle([...chosen.map(p => ({ p, ok: true })), ...off.map(p => ({ p, ok: false }))]);
+    const labs = ['A', 'B', 'C', 'D'];
+    const beacons = all.map((o, i) => ({ id: labs[i], x: o.p[0], y: o.p[1], lab: labs[i], ok: o.ok }));
+    const list = beacons.map(o => M(ptT(o.lab, o.x, o.y))).join(' ; ');
+    const det = beacons.map(o => `${M(o.lab)} : ${M(evalT(a, b, c, o.x, o.y) + '=' + T(evalV(a, b, c, o.x, o.y)))} ${o.ok ? '✔' : '✘'}`).join('<br>');
+    return {
+      title: 'Scanner de balises', ctx: `Le faisceau furtif ${M('d')} a pour équation ${M(cartT(a, b, c))}. Quatre balises sont sur le radar : ${list}.`,
+      fig: { view: V0, lines: [{ id: 'L', a, b, c, col: 'm', hidden: true }], beacons },
+      steps: [{
+        type: 'pick', q: `Active <b>uniquement</b> les balises situées sur le faisceau (clique sur le radar ou sur les boutons).`,
+        hint: `Le faisceau est invisible : il faut <b>calculer</b> ! Pour chaque balise, remplace ${M('x')} et ${M('y')} dans ${M(cartT(a, b, c))}. Si on obtient ${M('0')}, la balise est sur le faisceau.`,
+        sol: det, reveal: ['L']
+      }]
+    };
+  }
+}
+function gB_missing() {
+  const [a, b, c] = randIntLine({ needA: true, needB: true });
+  const giveX = Math.random() < .6; const P = pick(latticeOn(a, b, c));
+  let x0 = P[0], y0 = P[1];
+  if (Math.random() < .25) { if (giveX) x0 = x0 + 1; else y0 = y0 + 1; }
+  let ans, sol;
+  if (giveX) { const K = a * x0 + c; ans = fr(-K, b); sol = evalT(a, 0, 0, x0, 0) + plusT(lin([[b, 'y']])) + (c ? plusT(T(c)) : '') + '=0\\iff ' + lin([[b, 'y'], [K, '']]) + '=0\\iff y=' + T(ans); }
+  else { const K = b * y0 + c; ans = fr(-K, a); sol = lin([[a, 'x']]) + plusT(T(b) + '\\times ' + TP(y0)) + (c ? plusT(T(c)) : '') + '=0\\iff ' + lin([[a, 'x'], [K, '']]) + '=0\\iff x=' + T(ans); }
+  return {
+    title: 'Coordonnée manquante', ctx: `Le faisceau ${M('d')} a pour équation ${MD(cartT(a, b, c))}`,
+    steps: [{
+      type: 'fields', q: giveX ? `La balise ${M('C')} est sur ${M('d')} et a pour abscisse ${M(T(x0))}. Calcule son ordonnée.` : `La balise ${M('D')} est sur ${M('d')} et a pour ordonnée ${M(T(y0))}. Calcule son abscisse.`,
+      layout: L_ONE(giveX ? 'y_C=' : 'x_D='), check: A => A.v.eq(ans),
+      hint: giveX ? `Remplace ${M('x')} par ${M(T(x0))} dans l'équation, puis isole ${M('y')}. Le résultat peut être une fraction (écris par ex. ${M('-7/2')}).` : `Remplace ${M('y')} par ${M(T(y0))} dans l'équation, puis isole ${M('x')}. Le résultat peut être une fraction.`,
+      sol: MD(sol)
+    }]
+  };
+}
+function randUA() { let ux, uy; do { ux = ri(-4, 4); uy = ri(-4, 4); } while ((ux === 0 && uy === 0) || gcd(ux, uy) > 2 || (Math.random() < .7 && (ux === 0 || uy === 0))); return [ux, uy]; }
+function gB_buildSteps() {
+  const A = randPt(4, 4); const [ux, uy] = randUA();
+  return {
+    title: 'Programmer le faisceau (guidé)', ctx: `Programme le faisceau ${M('d')} qui passe par ${M(ptT('A', A[0], A[1]))} avec le cap ${M(vecT(vu('u'), ux, uy))}.`,
+    steps: [{
+      type: 'fields', q: `Étape 1 : avec ${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')}, donne ${M('a')} et ${M('b')}.`, layout: [{ t: 'a=' }, { f: 'a' }, { t: '\\qquad b=' }, { f: 'b' }],
+      check: (R, st) => { const ok = !(R.a.isZero() && R.b.isZero()) && R.a.mul(-ux).sub(R.b.mul(uy)).isZero(); if (ok) { st.a = R.a; st.b = R.b; } return ok; },
+      hint: `${M('a')} est la <b>2<sup>e</sup></b> coordonnée de ${M('\\vec{u}')} ; ${M('b')} est l'<b>opposé</b> de la 1<sup>re</sup>. Ici : ${M('-b=' + T(ux))}.`,
+      sol: `${M('-b=' + T(ux))} donc ${M('b=' + T(-ux))} et ${M('a=' + T(uy))}.`,
+      after: st => { if (!st.a) { st.a = fr(uy); st.b = fr(-ux); } }
+    }, {
+      type: 'fields', q: st => `Étape 2 : l'équation est de la forme ${M(lin([[st.a, 'x'], [st.b, 'y']]) + ' + c = 0')}. Calcule ${M('c')} sachant que ${M('A\\in d')}.`, layout: L_ONE('c='),
+      check: (R, st) => R.v.eq(evalV(st.a, st.b, 0, A[0], A[1]).neg()),
+      show: (R, st) => 'c=' + T(R.v) + '\\ \\text{ donc }\\ ' + cartT(st.a, st.b, R.v),
+      hint: st => `Remplace ${M('x')} par ${M(T(A[0]))} et ${M('y')} par ${M(T(A[1]))} : ${M(evalT(st.a, st.b, 0, A[0], A[1]) + ' + c = 0')}, puis isole ${M('c')}.`,
+      sol: st => { const v = evalV(st.a, st.b, 0, A[0], A[1]); return MD(evalT(st.a, st.b, 0, A[0], A[1]) + '+c=0\\iff ' + T(v) + '+c=0\\iff c=' + T(v.neg())) + `Donc ${M('d : ' + cartT(st.a, st.b, v.neg()))}.`; }
+    }]
+  };
+}
+function gB_buildDirect() {
+  const A = randPt(4, 4); const [ux, uy] = randUA(); const [a, b, c] = [uy, -ux, -(uy * A[0] - ux * A[1])];
+  return {
+    title: 'Programmer le faisceau', ctx: `Le faisceau ${M('d')} passe par ${M(ptT('A', A[0], A[1]))} et a pour vecteur directeur ${M(vecT(vu('u'), ux, uy))}.`,
+    steps: [{
+      type: 'fields', q: `Détermine une équation cartésienne de ${M('d')}.`, layout: L_CART, show: showCart, preview: showCart,
+      check: R => propEq(R.a, R.b, R.c, a, b, c),
+      hint: `${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')} donne ${M('a=' + T(uy))} et ${M('b=' + T(-ux))}. Ensuite, remplace les coordonnées de ${M('A')} pour trouver ${M('c')}.`,
+      sol: `${M('a=' + T(a) + ',\\ b=' + T(b))} ; ${M(evalT(a, b, 0, A[0], A[1]) + '+c=0')} donc ${M('c=' + T(c))}. ${MD(cartT(a, b, c))}(toute équation proportionnelle est juste aussi)`
+    }]
+  };
+}
+function gB_twoPts() {
+  let P, Q; do { P = randPt(4, 4); Q = randPt(4, 4); } while (P[0] === Q[0] && P[1] === Q[1]);
+  const ux = Q[0] - P[0], uy = Q[1] - P[1]; const [a, b, c] = lineFrom(P[0], P[1], ux, uy);
+  return {
+    title: 'Rail entre deux relais', ctx: `Deux relais énergétiques sont en ${M(ptT('M', P[0], P[1]))} et ${M(ptT('N', Q[0], Q[1]))}.`,
+    steps: [{
+      type: 'fields', q: `Étape 1 : calcule les coordonnées de ${M(vAB('M', 'N'))}.`, layout: L_VEC(vAB('M', 'N')),
+      check: R => R.x.eq(ux) && R.y.eq(uy), hint: `${M('\\overrightarrow{MN}\\begin{pmatrix} x_N - x_M \\\\ y_N - y_M \\end{pmatrix}')}.`, sol: MD(solAB('M', P, 'N', Q))
+    }, {
+      type: 'fields', q: `Étape 2 : déduis-en une équation cartésienne de la droite ${M('(MN)')}.`, layout: L_CART, show: showCart, preview: showCart,
+      check: R => propEq(R.a, R.b, R.c, a, b, c),
+      hint: `${M('\\overrightarrow{MN}')} est un vecteur directeur : ${M('a')} = sa 2<sup>e</sup> coordonnée, ${M('b')} = l'opposé de la 1<sup>re</sup>. Puis ${M('M\\in(MN)')} donne ${M('c')}.`,
+      sol: `${M('a=' + T(uy) + ',\\ b=' + T(-ux))} puis avec ${M('M')} : ${M('c=' + T(-(uy * P[0] - ux * P[1])))}. ${MD(cartT(uy, -ux, -(uy * P[0] - ux * P[1])))}`
+    }]
+  };
+}
+function gB_parallel() {
+  const [a, b, c0] = randIntLine({ needA: true, needB: true }); const k = pick([1, 2, -1]); const A = a * k, B = b * k, C = c0 * k + pick([1, -3, 5, 7]);
+  const P = randPt(4, 4); const cP = -(A * P[0] + B * P[1]);
+  return {
+    title: 'Manœuvre d\'évitement', ctx: `Le mur laser ${M('d')} a pour équation ${MD(cartT(A, B, C))} Le drone doit voler <b>parallèlement</b> à ${M('d')} en passant par ${M(ptT('P', P[0], P[1]))}.`,
+    steps: [{
+      type: 'fields', q: `Étape 1 : donne un vecteur directeur de ${M('d')}.`, layout: L_VEC(vu('u')),
+      check: R => nonZeroV(R.x, R.y) && colin(R.x, R.y, -B, A), hint: `${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')}.`, sol: M(vecT(vu('u'), -B, A))
+    }, {
+      type: 'fields', q: `Étape 2 : donne une équation cartésienne de la droite ${M("d'")} parallèle à ${M('d')} passant par ${M('P')}.`, layout: L_CART, show: showCart, preview: showCart,
+      check: R => propEq(R.a, R.b, R.c, A, B, cP),
+      hint: `${M("d'")} a le même vecteur directeur, donc on peut garder ${M('a=' + T(A))} et ${M('b=' + T(B))} : ${M(lin([[A, 'x'], [B, 'y']]) + '+c\'=0')}. Calcule ${M("c'")} avec ${M('P')}.`,
+      sol: `${M(evalT(A, B, 0, P[0], P[1]) + "+c'=0")} donc ${M("c'=" + T(cP))} : ${MD("d' : " + cartT(A, B, cP))}`
+    }]
+  };
+}
+function gB_triangle() {
+  let A, B, C; do { A = randPt(4, 3); B = randPt(5, 4); C = randPt(5, 4); } while (colin(B[0] - A[0], B[1] - A[1], C[0] - A[0], C[1] - A[1]) || (A[0] * 2 === B[0] + C[0] && A[1] * 2 === B[1] + C[1]));
+  const I = [fr(B[0] + C[0], 2), fr(B[1] + C[1], 2)]; const ux = I[0].sub(A[0]), uy = I[1].sub(A[1]);
+  let a = uy, b = ux.neg(), c = a.mul(A[0]).add(b.mul(A[1])).neg();
+  { const L = [a, b, c].reduce((l, f) => l * f.d / gcd(l, f.d), 1); a = a.mul(L); b = b.mul(L); c = c.mul(L);
+    const g = gcd(gcd(a.n, b.n), c.n); a = a.div(g); b = b.div(g); c = c.div(g); }
+  const G0 = [fr(A[0] + B[0] + C[0], 3), fr(A[1] + B[1] + C[1], 3)];
+  const fake = Math.random() < .4; const G = fake ? [G0[0], G0[1].add(fr(1, 3))] : G0;
+  const gOn = onLine(a, b, c, G[0], G[1]);
+  return {
+    title: 'Expert : le triangle du secteur', ctx: `Trois relais forment un triangle : ${M(ptT('A', A[0], A[1]))}, ${M(ptT('B', B[0], B[1]))} et ${M(ptT('C', C[0], C[1]))}. On appelle ${M('I')} le milieu de ${M('[BC]')}.`,
+    fig: { view: V0, pts: [{ x: A[0], y: A[1], lab: 'A', col: 'c' }, { x: B[0], y: B[1], lab: 'B', col: 'c' }, { x: C[0], y: C[1], lab: 'C', col: 'c' }], segs: [[A, B], [B, C], [C, A]], lines: [{ id: 'AI', a: a.val(), b: b.val(), c: c.val(), col: 'm', hidden: true }] },
+    steps: [{
+      type: 'fields', q: `Phase 1 : calcule les coordonnées de ${M('I')}.`, layout: L_PT('I'),
+      check: R => R.x.eq(I[0]) && R.y.eq(I[1]), hint: `Milieu : ${M('x_I=\\frac{x_B+x_C}{2}')} et ${M('y_I=\\frac{y_B+y_C}{2}')}. Une fraction comme ${M('\\frac{3}{2}')} s'écrit 3/2 ou 1,5.`,
+      sol: MD('x_I=\\frac{' + T(B[0]) + '+' + TP(C[0]) + '}{2}=' + T(I[0]) + '\\qquad y_I=\\frac{' + T(B[1]) + '+' + TP(C[1]) + '}{2}=' + T(I[1]))
+    }, {
+      type: 'fields', q: `Phase 2 : détermine une équation cartésienne de la médiane ${M('(AI)')}.`, layout: L_CART, show: showCart, preview: showCart,
+      check: R => propEq(R.a, R.b, R.c, a, b, c), reveal: ['AI'],
+      hint: `Calcule ${M('\\overrightarrow{AI}')} puis applique la méthode « point + vecteur directeur ». Tu peux multiplier toute l'équation par 2 pour enlever les fractions.`,
+      sol: `${M(vecT('\\overrightarrow{AI}', ux, uy))} donc ${M('a=' + T(uy) + ',\\ b=' + T(ux.neg()))}, puis on calcule ${M('c')} avec ${M('A')} et on multiplie tout pour enlever les fractions : ${MD(cartT(a, b, c))}`
+    }, {
+      type: 'qcm', q: `Phase 3 : le point ${M(ptT('G', G[0], G[1]))} est-il sur la médiane ${M('(AI)')} (donc ${M('A')}, ${M('G')}, ${M('I')} alignés) ?`,
+      options: [{ h: `Oui, ${M('A')}, ${M('G')} et ${M('I')} sont alignés`, ok: gOn }, { h: `Non, ils ne sont pas alignés`, ok: !gOn }],
+      hint: `Remplace ${M('x')} et ${M('y')} par les coordonnées de ${M('G')} dans l'équation de ${M('(AI)')} : obtient-on ${M('0')} ?`,
+      sol: `${M(evalT(a, b, c, G[0], G[1]) + '=' + T(evalV(a, b, c, G[0], G[1])))} : ${gOn ? 'les points sont alignés.' : 'ce n\'est pas 0, ils ne sont pas alignés.'}`
+    }]
+  };
+}
+
+/* ======================== MONDE C : TRACER ======================== */
+function drawStep(a, b, c, extra = '') {
+  const pts = latticeOn(a, b, c); const P1 = pts[0], P2 = pts[pts.length - 1];
+  return {
+    type: 'draw', line: [a, b, c], q: `Place <b>deux points distincts</b> de la droite sur la grille, puis valide pour allumer le laser.${extra}`,
+    hint: `Choisis une valeur de ${M('x')} (par exemple ${M('0')}), calcule ${M('y')} ; recommence avec une autre valeur. Ou bien : un point puis le vecteur directeur ${M('\\vec{u}\\begin{pmatrix} -b \\\\ a \\end{pmatrix}')}.`,
+    sol: `Par exemple ${M(ptT('', P1[0], P1[1]))} et ${M(ptT('', P2[0], P2[1]))} sont sur la droite.`
+  };
+}
+function gC_scaf() {
+  let X0, Y0; do { X0 = riNZ(-5, 5); Y0 = riNZ(-4, 4); } while (Math.abs(X0) === Math.abs(Y0) && Math.random() < .6);
+  let [a, b, c] = lineFrom(X0, 0, -X0, Y0); if (Math.random() < .4) { a = -a; b = -b; c = -c; }
+  return {
+    title: 'Dessine le faisceau (guidé)', ctx: `Trace la droite ${M('d')} d'équation ${MD(cartT(a, b, c))}`, fig: { view: V0, draw: true },
+    steps: [{
+      type: 'fields', q: `Étape 1 : pour ${M('x=0')}, calcule ${M('y')}.`, layout: L_ONE('y='), check: R => R.v.eq(Y0), show: R => 'x=0 \\Rightarrow y=' + T(R.v),
+      hint: `Remplace ${M('x')} par ${M('0')} : il reste ${M(lin([[b, 'y'], [c, '']]) + '=0')}.`, sol: MD(lin([[b, 'y'], [c, '']]) + '=0\\iff y=' + T(Y0))
+    }, {
+      type: 'fields', q: `Étape 2 : pour ${M('y=0')}, calcule ${M('x')}.`, layout: L_ONE('x='), check: R => R.v.eq(X0), show: R => 'y=0 \\Rightarrow x=' + T(R.v),
+      hint: `Remplace ${M('y')} par ${M('0')} : il reste ${M(lin([[a, 'x'], [c, '']]) + '=0')}.`, sol: MD(lin([[a, 'x'], [c, '']]) + '=0\\iff x=' + T(X0))
+    }, drawStep(a, b, c, ` Utilise les points ${M('(0\\,;\\,' + T(Y0) + ')')} et ${M('(' + T(X0) + '\\,;\\,0)')}.`)]
+  };
+}
+function gC_drawCart() {
+  const [a, b, c] = randIntLine({ needA: true, needB: true, minPts: 3 });
+  return { title: 'Dessine le faisceau', ctx: `Trace la droite d'équation cartésienne ${MD(cartT(a, b, c))}`, fig: { view: V0, draw: true }, steps: [drawStep(a, b, c)] };
+}
+function randM() { return pick([fr(1), fr(-1), fr(2), fr(-2), fr(3), fr(-3), fr(1, 2), fr(-1, 2), fr(2, 3), fr(-2, 3), fr(3, 2), fr(-3, 2), fr(1, 3), fr(-1, 3)]); }
+function redLine(m, p) { /* y = mx+p  <=>  m.n x - m.d y + p m.d = 0 */ return [m.n, -m.d, F.of(p).mul(m.d).val()]; }
+function gC_scafRed() {
+  const m = randM(), p = ri(-3, 3); const [a, b, c] = redLine(m, p);
+  return {
+    title: 'Rampe de lancement (guidé)', ctx: `Trace la droite d'équation réduite ${MD(redT(m, p))}`, fig: { view: V0, draw: true },
+    steps: [{
+      type: 'fields', q: `Étape 1 : donne les coordonnées du point de la droite situé sur l'axe des ordonnées.`, layout: L_PT(''), check: R => R.x.isZero() && R.y.eq(p),
+      hint: `C'est le point ${M('(0\\,;\\,p)')} : ${M('p')} est l'ordonnée à l'origine.`, sol: `${M('p=' + T(p))} donc le point ${M(ptT('', 0, p))}.`
+    }, {
+      type: 'fields', q: `Étape 2 : donne un vecteur directeur à coordonnées <b>entières</b>.`, layout: L_VEC(vu('u')),
+      check: R => nonZeroV(R.x, R.y) && R.x.isInt() && R.y.isInt() && colin(R.x, R.y, m.d, m.n),
+      hint: `${M(vecT(vu('u'), 1, 'm'))} est un vecteur directeur. Si ${M('m')} est une fraction, multiplie les deux coordonnées par son dénominateur.`,
+      sol: m.isInt() ? M(vecT(vu('u'), 1, m.n)) : `${M(vecT(vu('u'), 1, m.tex()))} ; en multipliant par ${M(String(m.d))} : ${M(vecT(vu('u'), m.d, m.n))}.`
+    }, drawStep(a, b, c, ` Pars de ${M(ptT('', 0, p))} et suis ton vecteur.`)]
+  };
+}
+function gC_drawRed() {
+  const m = randM(), p = ri(-3, 3); const [a, b, c] = redLine(m, p);
+  return { title: 'Rampe de lancement', ctx: `Trace la droite d'équation réduite ${MD(redT(m, p))}`, fig: { view: V0, draw: true }, steps: [drawStep(a, b, c)] };
+}
+function gC_special(kind) {
+  kind = kind || pick(['x', 'y', 'bx', 'ay']);
+  let a, b, c, eq;
+  if (kind === 'x') { const k = riNZ(-5, 5); a = 1; b = 0; c = -k; eq = 'x=' + T(k); }
+  else if (kind === 'y') { const k = riNZ(-4, 4); a = 0; b = 1; c = -k; eq = 'y=' + T(k); }
+  else if (kind === 'bx') { const k = riNZ(-4, 4), s = pick([2, 3, -2]); a = s; b = 0; c = -s * k; eq = cartT(a, b, c); }
+  else { const k = riNZ(-3, 3), s = pick([2, 3, -3]); a = 0; b = s; c = -s * k; eq = cartT(a, b, c); }
+  return {
+    title: 'Cas particulier !', ctx: `Trace la droite d'équation ${MD(eq)}`, fig: { view: V0, draw: true },
+    steps: [Object.assign(drawStep(a, b, c), { hint: `Piège classique ! ${b === 0 ? `Il n'y a pas de ${M('y')} : tous les points ont la même abscisse. La droite est <b>verticale</b>.` : `Il n'y a pas de ${M('x')} : tous les points ont la même ordonnée. La droite est <b>horizontale</b>.`}` })]
+  };
+}
+function gC_nature() {
+  const k = riNZ(-5, 5); const v = Math.random() < .5;
+  const eq = v ? 'x=' + T(k) : 'y=' + T(k);
+  if (Math.random() < .5) return {
+    title: 'Diagnostic du scanner', ctx: `Un scanner balaie la droite d'équation ${M(eq)}.`,
+    steps: [{
+      type: 'qcm', q: `Cette droite est :`, options: [{ h: 'verticale (parallèle à l\'axe des ordonnées)', ok: v }, { h: 'horizontale (parallèle à l\'axe des abscisses)', ok: !v }, { h: 'passe par l\'origine du repère', ok: false }, { h: 'oblique de coefficient directeur ' + M(T(k)), ok: false }],
+      hint: v ? `${M(eq)} : tous les points ont la même <b>abscisse</b>.` : `${M(eq)} : tous les points ont la même <b>ordonnée</b>.`,
+      sol: v ? `Tous les points ont pour abscisse ${M(T(k))} : la droite est verticale.` : `Tous les points ont pour ordonnée ${M(T(k))} : la droite est horizontale.`
+    }]
+  };
+  return {
+    title: 'Diagnostic du scanner', ctx: `Un scanner balaie la droite d'équation ${M(eq)}.`,
+    steps: [{
+      type: 'qcm', q: `Un vecteur directeur de cette droite est :`, options: [{ h: M(vecT('', 0, 1)), ok: v }, { h: M(vecT('', 1, 0)), ok: !v }, { h: M(vecT('', v ? k : 0, v ? 0 : k)), ok: false }, { h: M(vecT('', 1, k)), ok: false }],
+      hint: v ? `Droite verticale : on se déplace uniquement vers le haut.` : `Droite horizontale : on se déplace uniquement vers la droite.`,
+      sol: v ? `${M(eq)} est verticale : ${M(vecT(vu('u'), 0, 1))}.` : `${M(eq)} est horizontale : ${M(vecT(vu('u'), 1, 0))}.`
+    }]
+  };
+}
+
+/* ======================== MONDE D : ÉQUATION RÉDUITE & PENTE ======================== */
+function readMHint(m) { return m.isInt() ? `Depuis un nœud de la droite, avance de 1 carreau vers la droite : compte de combien la droite monte (${M('m>0')}) ou descend (${M('m<0')}).` : `Avance de ${M(String(m.d))} carreaux vers la droite jusqu'au prochain nœud : la droite monte/descend de ${M(String(Math.abs(m.n)))} carreau(x). Donc ${M('m=\\frac{\\Delta y}{\\Delta x}')}.`; }
+function gD_read(scaf) {
+  const m = randM(), p = ri(-3, 3); const [a, b, c] = redLine(m, p);
+  const fig = { view: V0, lines: [{ a, b, c, col: 'o' }] };
+  if (scaf) return {
+    title: 'Lecture express (guidée)', ctx: `Le drone roule sur la rampe tracée ci-dessous.`, fig,
+    steps: [{
+      type: 'fields', q: `Étape 1 : lis l'ordonnée à l'origine ${M('p')}.`, layout: L_ONE('p='), check: R => R.v.eq(p),
+      hint: `${M('p')} est l'ordonnée du point où la droite coupe l'axe <b>vertical</b> (axe des ordonnées).`, sol: `La droite coupe l'axe des ordonnées en ${M(ptT('', 0, p))} donc ${M('p=' + T(p))}.`
+    }, {
+      type: 'fields', q: `Étape 2 : lis le coefficient directeur ${M('m')}.`, layout: L_ONE('m='), check: R => R.v.eq(m), show: R => 'm=' + T(R.v) + '\\ \\text{ donc }\\ ' + redT(R.v, p),
+      hint: readMHint(m), sol: `${M('m=' + m.tex())} donc ${M(redT(m, p))}.`
+    }]
+  };
+  return {
+    title: 'Lecture express', ctx: `Lis l'équation réduite de la rampe tracée ci-dessous.`, fig,
+    steps: [{
+      type: 'fields', q: `Donne l'équation réduite de la droite.`, layout: L_RED, show: showRed, preview: showRed, check: R => R.m.eq(m) && R.p.eq(p),
+      hint: `1) ${M('p')} : là où la droite coupe l'axe des ordonnées. 2) ${readMHint(m)}`, sol: `${M('p=' + T(p))} et ${M('m=' + m.tex())} : ${M(redT(m, p))}.`
+    }]
+  };
+}
+function gD_sign() {
+  const m = pick([randM(), randM(), fr(0)]), p = ri(-3, 3); const [a, b, c] = m.isZero() ? [0, 1, -p] : redLine(m, p);
+  return {
+    title: 'Profil du terrain', ctx: `Observe la rampe tracée ci-dessous (de gauche à droite).`, fig: { view: V0, lines: [{ a, b, c, col: 'o' }] },
+    steps: [{
+      type: 'qcm', q: `Que peut-on dire de son coefficient directeur ${M('m')} ?`, options: [{ h: `La droite monte : ${M('m>0')}`, ok: m.sign() > 0 }, { h: `La droite descend : ${M('m<0')}`, ok: m.sign() < 0 }, { h: `La droite est horizontale : ${M('m=0')}`, ok: m.isZero() }],
+      hint: `Lis la droite de gauche à droite, comme le drone qui roule : monte-t-il, descend-il, ou reste-t-il à la même hauteur ?`,
+      sol: m.sign() > 0 ? `La droite monte donc ${M('m>0')} (ici ${M('m=' + m.tex())}).` : m.sign() < 0 ? `La droite descend donc ${M('m<0')} (ici ${M('m=' + m.tex())}).` : `La droite est horizontale donc ${M('m=0')}.`
+    }]
+  };
+}
+function gD_match() {
+  const m0 = pick([1, 2, 3, fr(1, 2)]); const p0 = ri(1, 3); const sm = sgnPick(), sp = sgnPick();
+  const M0 = F.of(m0).mul(sm), P0 = sp * p0; const [a, b, c] = redLine(M0, P0);
+  const opts = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([s1, s2]) => ({ h: M(redT(F.of(m0).mul(s1 * sm), s2 * P0)), ok: s1 === 1 && s2 === 1 }));
+  return {
+    title: 'Associer le tracé', ctx: `Le radar affiche la trajectoire ci-dessous.`, fig: { view: V0, lines: [{ a, b, c, col: 'o' }] },
+    steps: [{
+      type: 'qcm', q: `Quelle est son équation ? (Utilise seulement le signe de ${M('m')} et le signe de ${M('p')}.)`, options: shuffle(opts),
+      hint: `La droite monte ou descend ? → signe de ${M('m')}. Elle coupe l'axe des ordonnées au-dessus ou en dessous de ${M('O')} ? → signe de ${M('p')}.`,
+      sol: `La droite ${M0.sign() > 0 ? 'monte' : 'descend'} (${M(M0.sign() > 0 ? 'm>0' : 'm<0')}) et coupe l'axe des ordonnées ${P0 > 0 ? 'au-dessus' : 'en dessous'} de ${M('O')} (${M(P0 > 0 ? 'p>0' : 'p<0')}) : ${M(redT(M0, P0))}.`
+    }]
+  };
+}
+function gD_two() {
+  let A, B; do { A = randPt(4, 4); B = randPt(4, 4); } while (A[0] === B[0]);
+  const m = fr(B[1] - A[1], B[0] - A[0]); const p = F.of(A[1]).sub(m.mul(A[0]));
+  return {
+    title: 'Calcul de pente', ctx: `La rampe passe par ${M(ptT('A', A[0], A[1]))} et ${M(ptT('B', B[0], B[1]))}.`,
+    steps: [{
+      type: 'fields', q: `Étape 1 : calcule le coefficient directeur ${M('m')} de ${M('(AB)')}.`, layout: L_ONE('m='), check: R => R.v.eq(m),
+      hint: `${M('m=\\frac{y_B-y_A}{x_B-x_A}')}. Simplifie la fraction si possible (tu peux écrire 3/4 ou -2).`,
+      sol: MD('m=\\frac{' + T(B[1]) + '-' + TP(A[1]) + '}{' + T(B[0]) + '-' + TP(A[0]) + '}=\\frac{' + (B[1] - A[1]) + '}{' + (B[0] - A[0]) + '}=' + m.tex())
+    }, {
+      type: 'fields', q: `Étape 2 : déduis-en l'ordonnée à l'origine ${M('p')}.`, layout: L_ONE('p='), check: R => R.v.eq(p), show: R => 'p=' + T(R.v) + '\\ \\text{ donc }\\ ' + redT(m, R.v),
+      hint: `${M('A')} est sur la droite : remplace ${M('x')} par ${M(T(A[0]))} et ${M('y')} par ${M(T(A[1]))} dans ${M('y=' + lin([[m, 'x']]) + '+p')}, puis isole ${M('p')}.`,
+      sol: MD(T(A[1]) + '=' + m.tex() + '\\times ' + TP(A[0]) + '+p\\iff p=' + T(p)) + `Donc ${M('(AB) : ' + redT(m, p))}.`
+    }]
+  };
+}
+function gD_vertical() {
+  const k = riNZ(-5, 5); let y1 = ri(-4, 4), y2; do { y2 = ri(-4, 4); } while (y2 === y1);
+  return {
+    title: 'Scanner vertical', ctx: `Deux balises sont en ${M(ptT('C', k, y1))} et ${M(ptT('D', k, y2))}.`,
+    steps: [{
+      type: 'qcm', q: `Que peut-on dire de la droite ${M('(CD)')} ?`, options: [{ h: `Même abscisse : ${M('(CD)')} est verticale, pas d'équation réduite ${M('y=mx+p')}`, ok: true }, { h: `Elle est horizontale : ${M('m=0')}`, ok: false }, { h: `${M('m=\\frac{' + (y2 - y1) + '}{0}=0')}`, ok: false }],
+      hint: `Compare les abscisses ${M('x_C')} et ${M('x_D')}. Peut-on diviser par ${M('x_D-x_C')} ?`, sol: `${M('x_C=x_D=' + T(k))} : la droite est verticale (on ne peut pas diviser par 0).`
+    }, {
+      type: 'fields', q: `Donne une équation de ${M('(CD)')}.`, layout: L_ONE('x='), check: R => R.v.eq(k), show: R => 'x=' + T(R.v),
+      hint: `Tous les points de ${M('(CD)')} ont la même abscisse.`, sol: M('(CD) : x=' + T(k))
+    }]
+  };
+}
+function gD_cart2red() {
+  const b0 = Math.random() < .2;
+  if (b0) {
+    const a = riNZ(-5, 5), c = riNZ(-9, 9); const k = fr(-c, a);
+    return {
+      title: 'Conversion de signal', ctx: `Le faisceau ${M('d')} a pour équation cartésienne ${MD(cartT(a, 0, c))}`,
+      steps: [{
+        type: 'fields', q: `Cette droite n'a pas d'équation réduite ${M('y=mx+p')} (pas de ${M('y')} !). Donne son équation sous la forme ${M('x=k')}.`, layout: L_ONE('x='), check: R => R.v.eq(k), show: R => 'x=' + T(R.v),
+        hint: `${M('b=0')} : isole ${M('x')} : ${M(T(a) + 'x=' + T(-c))}.`, sol: MD(T(a) + 'x=' + T(-c) + '\\iff x=' + k.tex())
+      }]
+    };
+  }
+  const a = riNZ(-6, 6), b = pick([1, -1, 2, -2, 3, -3, 4]), c = riNZ(-8, 8); const m = fr(-a, b), p = fr(-c, b);
+  return {
+    title: 'Conversion de signal', ctx: `Le faisceau ${M('d')} a pour équation cartésienne ${MD(cartT(a, b, c))}`,
+    steps: [{
+      type: 'fields', q: `Transforme-la en équation réduite.`, layout: L_RED, show: showRed, preview: showRed, check: R => R.m.eq(m) && R.p.eq(p),
+      hint: `Isole ${M('y')} : laisse ${M(lin([[b, 'y']]))} à gauche, passe le reste à droite (en changeant les signes), puis divise <b>tout</b> par ${M(T(b))}.`,
+      sol: MD(lin([[b, 'y']]) + '=' + lin([[-a, 'x'], [-c, '']]) + (b === 1 ? '' : '\\iff ' + redT(m, p)))
+    }]
+  };
+}
+function gD_ptvec() {
+  const C = randPt(4, 5); let ux, uy; do { ux = pick([1, 1, 2, -1, 3]); uy = riNZ(-4, 4); } while (gcd(ux, uy) !== 1);
+  const m = fr(uy, ux), p = F.of(C[1]).sub(m.mul(C[0]));
+  return {
+    title: 'Point + propulseur', ctx: `La trajectoire ${M('(d)')} passe par ${M(ptT('C', C[0], C[1]))} et a pour vecteur directeur ${M(vecT(vu('u'), ux, uy))}.`,
+    steps: [{
+      type: 'fields', q: `Étape 1 : donne le coefficient directeur ${M('m')} de ${M('(d)')}.`, layout: L_ONE('m='), check: R => R.v.eq(m),
+      hint: `${M(vecT('', 1, 'm'))} dirige la droite : il faut un vecteur colinéaire à ${M('\\vec{u}')} de première coordonnée ${M('1')}. Donc ${M('m=\\frac{y_{\\vec u}}{x_{\\vec u}}')}.`, sol: M('m=\\frac{' + uy + '}{' + ux + '}=' + m.tex())
+    }, {
+      type: 'fields', q: `Étape 2 : déduis-en ${M('p')}.`, layout: L_ONE('p='), check: R => R.v.eq(p), show: R => 'p=' + T(R.v) + '\\ \\text{ donc }\\ ' + redT(m, R.v),
+      hint: `Remplace les coordonnées de ${M('C')} dans ${M('y=' + lin([[m, 'x']]) + '+p')}.`, sol: MD(T(C[1]) + '=' + m.tex() + '\\times ' + TP(C[0]) + '+p\\iff p=' + T(p)) + `Donc ${M(redT(m, p))}.`
+    }]
+  };
+}
+function gD_percent(down) {
+  const d = pick([50, 100, 200, 250, 400]); let pc; let h;
+  do { pc = ri(2, 25); h = fr(pc * d, 100); } while (!h.mul(10).isInt());
+  const m = fr(down ? -pc : pc, 100);
+  return {
+    title: down ? 'Piste de descente' : 'Route de montagne', ctx: down ? `Une piste de ski descend régulièrement : pour un déplacement horizontal de ${M(String(d) + '\\text{ m}')}, on descend verticalement de ${M(h.dec() + '\\text{ m}')}.` : `Une route monte régulièrement : sur une distance horizontale de ${M(String(d) + '\\text{ m}')}, on s'élève de ${M(h.dec() + '\\text{ m}')}.`,
+    steps: [{
+      type: 'fields', q: `Étape 1 : détermine le coefficient directeur ${M('m')} de la droite qui modélise ${down ? 'la piste' : 'la route'} (décimal ou fraction).`, layout: L_ONE('m='), check: R => R.v.eq(m),
+      hint: `${M('m=\\frac{\\Delta y}{\\Delta x}')} : déplacement vertical divisé par déplacement horizontal.${down ? ` On <b>descend</b> : ${M('\\Delta y')} est négatif.` : ''}`, sol: MD('m=\\frac{' + (down ? '-' : '') + h.dec() + '}{' + d + '}=' + m.dec())
+    }, {
+      type: 'fields', q: `Étape 2 : exprime cette pente en pourcentage.`, layout: L_ONE('\\text{pente}=', 'v', '\\,\\%'), check: R => R.v.eq(pc) || (down && R.v.eq(-pc)), show: R => '\\text{pente}=' + T(R.v) + '\\,\\%',
+      hint: `Un pourcentage, c'est « pour 100 » : multiplie ${M('m')} par ${M('100')}.`, sol: `${M(m.dec() + '=\\frac{' + (down ? -pc : pc) + '}{100}')} : la pente est de ${M(pc + '\\,\\%')}${down ? ' (en descente)' : ''}.`
+    }]
+  };
+}
+function gD_percentInv() {
+  const pc = pick([3, 4, 5, 6, 8, 10, 12, 15]); const D = pick([20, 50, 80, 150, 200, 300]); const m = fr(pc, 100); const H = m.mul(D);
+  return {
+    title: 'Panneau routier', ctx: `Un panneau indique une montée de ${M(pc + '\\,\\%')}. Le drone avance horizontalement de ${M(D + '\\text{ m}')}.`,
+    steps: [{
+      type: 'fields', q: `Étape 1 : donne le coefficient directeur ${M('m')}.`, layout: L_ONE('m='), check: R => R.v.eq(m), hint: `${M(pc + '\\,\\%=\\frac{' + pc + '}{100}')}.`, sol: M('m=\\frac{' + pc + '}{100}=' + m.dec())
+    }, {
+      type: 'fields', q: `Étape 2 : de combien de mètres s'est-il élevé ?`, layout: L_ONE('\\Delta y=', 'v', '\\text{ m}'), check: R => R.v.eq(H), show: R => '\\Delta y=' + R.v.dec() + '\\text{ m}',
+      hint: `${M('m=\\frac{\\Delta y}{\\Delta x}')} donc ${M('\\Delta y=m\\times\\Delta x')}.`, sol: M('\\Delta y=' + m.dec() + '\\times ' + D + '=' + H.dec() + '\\text{ m}')
+    }]
+  };
+}
+function gD_ramp() {
+  const pc = pick([4, 5, 6, 8, 10]); const h0 = pick([fr(2, 10), fr(4, 10), fr(5, 10), fr(6, 10)]); const Dx = pick([5, 8, 10, 12, 15, 20]);
+  const m = fr(pc, 100); const H = h0.add(m.mul(Dx));
+  return {
+    title: 'Modéliser : rampe d\'accès', ctx: `Une rampe d'accès pour le drone a une pente de ${M(pc + '\\,\\%')} et démarre à une hauteur de ${M(h0.dec() + '\\text{ m}')}. On note ${M('x')} la distance horizontale parcourue et ${M('y')} la hauteur (en m).`,
+    steps: [{
+      type: 'fields', q: `Étape 1 : donne l'équation réduite de la droite qui modélise la rampe.`, layout: L_RED, show: showRed, preview: showRed, check: R => R.m.eq(m) && R.p.eq(h0),
+      hint: `La pente donne ${M('m')} (${M(pc + '\\,\\%=\\frac{' + pc + '}{100}')}) ; la hauteur de départ (pour ${M('x=0')}) donne ${M('p')}.`, sol: M('y=' + m.dec() + 'x+' + h0.dec())
+    }, {
+      type: 'fields', q: `Étape 2 : à quelle distance horizontale la rampe atteint-elle ${M(H.dec() + '\\text{ m}')} ?`, layout: L_ONE('x=', 'v', '\\text{ m}'), check: R => R.v.eq(Dx), show: R => 'x=' + R.v.dec() + '\\text{ m}',
+      hint: `Résous ${M(m.dec() + 'x+' + h0.dec() + '=' + H.dec())}.`, sol: MD(m.dec() + 'x+' + h0.dec() + '=' + H.dec() + '\\iff ' + m.dec() + 'x=' + H.sub(h0).dec() + '\\iff x=' + Dx)
+    }]
+  };
+}
+function gD_chercher() {
+  for (; ;) {
+    const a = riNZ(-6, 6), b = pick([1, -1, 2, -2]), c = riNZ(-7, 7); const m1 = fr(-a, b);
+    const mode = pick(['double', 'opp']); const m2 = mode === 'double' ? m1.mul(2) : m1.neg();
+    const A = randPt(3, 3); const p = F.of(A[1]).sub(m2.mul(A[0]));
+    if (!m2.isInt() && Math.random() < .5) continue;
+    return {
+      title: 'Chercher : indices incomplets', ctx: `Trouve la droite ${M("d'")} passant par ${M(ptT('A', A[0], A[1]))} dont le coefficient directeur est ${mode === 'double' ? 'le <b>double</b>' : 'l\'<b>opposé</b>'} de celui de la droite ${M('d : ' + cartT(a, b, c))}.`,
+      steps: [{
+        type: 'fields', q: `Étape 1 : coefficient directeur de ${M('d')}.`, layout: L_ONE('m='), check: R => R.v.eq(m1),
+        hint: `Mets ${M('d')} sous forme réduite (isole ${M('y')}), ou utilise ${M('m=-\\frac{a}{b}')}.`, sol: M('m=-\\frac{' + a + '}{' + b + '}=' + m1.tex())
+      }, {
+        type: 'fields', q: `Étape 2 : équation réduite de ${M("d'")}.`, layout: L_RED, show: showRed, preview: showRed, check: R => R.m.eq(m2) && R.p.eq(p),
+        hint: `${M("m'=" + m2.tex())}. Puis remplace les coordonnées de ${M('A')} dans ${M("y=m'x+p")} pour trouver ${M('p')}.`, sol: `${M("m'=" + m2.tex())} ; ${M(T(A[1]) + '=' + m2.tex() + '\\times ' + TP(A[0]) + '+p')} donc ${M('p=' + T(p))} : ${M("d' : " + redT(m2, p))}.`
+      }]
+    };
+  }
+}
+
+/* ======================== MONDE E : POSITIONS RELATIVES ======================== */
+const POS = { sec: 'Sécantes', par: 'Strictement parallèles', conf: 'Confondues' };
+function posQcm(kind, hint, sol) { return { type: 'qcm', q: `Diagnostic : les deux faisceaux sont…`, options: ['sec', 'par', 'conf'].map(k => ({ h: POS[k], ok: k === kind })), hint, sol }; }
+function gE_diag() {
+  const form = pick(['red', 'cart', 'cart']);
+  if (form === 'red') {
+    const kind = pick(['sec', 'par']); const m = randM(); let m2 = m; if (kind === 'sec') { do { m2 = randM(); } while (m2.eq(m)); }
+    const p = ri(-4, 4); let p2; do { p2 = ri(-4, 4); } while (p2 === p);
+    return {
+      title: 'Carrefour laser', ctx: `Deux faisceaux : ${M('d_1 : ' + redT(m, p))} et ${M('d_2 : ' + redT(m2, p2))}.`,
+      steps: [posQcm(kind, `Compare les coefficients directeurs ${M('m')} et ${M("m'")}.`, kind === 'sec' ? `${M("m=" + m.tex() + "\\neq m'=" + m2.tex())} : sécantes.` : `${M("m=m'=" + m.tex())} et ${M("p\\neq p'")} : strictement parallèles.`),
+      {
+        type: 'qcm', q: `Choisis la bonne justification :`, options: shuffle([
+          { h: kind === 'sec' ? `${M("m\\neq m'")} donc les droites sont sécantes.` : `${M("m=m'")} et ${M("p\\neq p'")} donc elles sont strictement parallèles.`, ok: true },
+          { h: `${M("p\\neq p'")} donc les droites sont sécantes.`, ok: false },
+          { h: kind === 'sec' ? `${M("m\\neq m'")} donc les droites sont parallèles.` : `${M("m=m'")} donc les droites sont confondues.`, ok: false }]),
+        hint: `Ce sont les coefficients directeurs ${M('m')} qui décident du parallélisme, pas ${M('p')}.`, sol: kind === 'sec' ? `${M("m\\neq m'")} : sécantes.` : `${M("m=m'")} et ${M("p\\neq p'")} : strictement parallèles.`
+      }]
+    };
+  }
+  const kind = pick(['sec', 'par', 'conf']);
+  const [a, b, c] = randIntLine({ needA: true, needB: true }); let a2, b2, c2;
+  const k = pick([2, -1, -2, 3]);
+  if (kind === 'conf') { a2 = k * a; b2 = k * b; c2 = k * c; }
+  else if (kind === 'par') { a2 = k * a; b2 = k * b; c2 = k * c + pick([1, 2, -3]); }
+  else { do { a2 = riNZ(-5, 5); b2 = riNZ(-5, 5); c2 = ri(-6, 6); } while (a * b2 - a2 * b === 0); }
+  const det = a * b2 - a2 * b;
+  return {
+    title: 'Carrefour laser', ctx: `Deux faisceaux : ${M('d_1 : ' + cartT(a, b, c))} et ${M('d_2 : ' + cartT(a2, b2, c2))}.`,
+    steps: [{
+      type: 'fields', q: `Étape 1 : calcule ${M("\\det(\\vec{u_1};\\vec{u_2})")} avec ${M('\\vec{u_1}\\begin{pmatrix} -b \\\\ a\\end{pmatrix}')} et ${M("\\vec{u_2}\\begin{pmatrix} -b' \\\\ a'\\end{pmatrix}")}.`, layout: L_ONE('\\det='), check: R => R.v.eq(det),
+      hint: `${M(vecT('\\vec{u_1}', -b, a))} et ${M(vecT('\\vec{u_2}', -b2, a2))}. Puis ${M("\\det=x\\,y'-y\\,x'")}.`,
+      sol: MD('\\det=' + TP(-b) + '\\times ' + TP(a2) + '-' + TP(a) + '\\times ' + TP(-b2) + '=' + det)
+    }, posQcm(kind, det !== 0 ? `Le déterminant n'est pas nul…` : `Le déterminant est nul : parallèles. Pour savoir si elles sont confondues, regarde si l'équation de ${M('d_2')} est celle de ${M('d_1')} multipliée par un même nombre (y compris ${M('c')}).`,
+      kind === 'sec' ? `${M('\\det\\neq0')} : sécantes.` : kind === 'conf' ? `${M('\\det=0')} et l'équation de ${M('d_2')} est celle de ${M('d_1')} multipliée par ${M(T(k))} : confondues.` : `${M('\\det=0')} mais ${M("c'\\neq " + T(k) + '\\times c')} : strictement parallèles.`)]
+  };
+}
+function gE_leo() {
+  const [a, b, c] = randIntLine({ needA: true, needB: true }); const par = Math.random() < .5; let a2, b2, c2;
+  if (par) { const k = pick([-1, 2, -2, fr(1, 2)]); a2 = F.of(a).mul(k); b2 = F.of(b).mul(k); if (!a2.isInt() || !b2.isInt()) { a2 = F.of(-a); b2 = F.of(-b); } a2 = a2.val(); b2 = b2.val(); c2 = riNZ(-5, 5); if (a2 * c === a * c2) c2 += 1; }
+  else { do { a2 = riNZ(-5, 5); b2 = riNZ(-5, 5); } while (a * b2 - a2 * b === 0); c2 = riNZ(-5, 5); }
+  const det = a * b2 - a2 * b; const claim = pick(['sécantes', 'parallèles']); const right = (claim === 'sécantes') !== par;
+  return {
+    title: 'Raisonner : l\'erreur de Léo', ctx: `Léo affirme que les droites ${M(cartT(a, b, c))} et ${M(cartT(a2, b2, c2))} sont <b>${claim}</b>.`,
+    steps: [{
+      type: 'fields', q: `Calcule ${M("ab'-a'b")}.`, layout: L_ONE("ab'-a'b="), check: R => R.v.eq(det),
+      hint: `${M('a=' + a + ',\\ b=' + b)} et ${M("a'=" + a2 + ",\\ b'=" + b2)}.`, sol: MD(T(a) + '\\times ' + TP(b2) + '-' + TP(a2) + '\\times ' + TP(b) + '=' + det)
+    }, {
+      type: 'qcm', q: `Léo a-t-il raison ?`, options: [{ h: 'Oui, Léo a raison', ok: right }, { h: 'Non, Léo a tort', ok: !right }],
+      hint: `${M("ab'-a'b=0")} : parallèles ; sinon : sécantes.`, sol: `${M("ab'-a'b=" + det)}, donc les droites sont ${par ? 'parallèles' : 'sécantes'} : Léo a ${right ? 'raison' : 'tort'}.`
+    }]
+  };
+}
+function interPts(K) { return { x: K[0].val ? K[0].val() : K[0], y: K[1].val ? K[1].val() : K[1], lab: 'K', col: 'w', id: 'K', hidden: true }; }
+function gE_interRed(frac) {
+  for (; ;) {
+    const m1 = frac ? randM() : fr(riNZ(-3, 3)), m2 = frac ? randM() : fr(riNZ(-3, 3)); if (m1.eq(m2)) continue;
+    const xK = ri(-3, 3), yK = ri(-3, 3); const p1 = F.of(yK).sub(m1.mul(xK)), p2 = F.of(yK).sub(m2.mul(xK));
+    if (!p1.isInt() || !p2.isInt() || Math.abs(p1.val()) > 8 || Math.abs(p2.val()) > 8) continue;
+    const [a1, b1, c1] = redLine(m1, p1), [a2, b2, c2] = redLine(m2, p2);
+    const dm = m1.sub(m2), dp = p2.sub(p1);
+    return {
+      title: 'Nœud de convergence', ctx: `Deux faisceaux se croisent : ${M('d_1 : ' + redT(m1, p1))} et ${M('d_2 : ' + redT(m2, p2))}. Verrouille le point de croisement ${M('K')} pour activer le portail.`,
+      fig: { view: V0, lines: [{ a: a1, b: b1, c: c1, col: 'c', lab: 'd_1' }, { a: a2, b: b2, c: c2, col: 'm', lab: 'd_2' }], pts: [interPts([xK, yK])] },
+      steps: [{
+        type: 'qcm', q: `Pourquoi les droites sont-elles sécantes ?`, options: shuffle([{ h: `Car ${M("m\\neq m'")}`, ok: true }, { h: `Car ${M("p\\neq p'")}`, ok: false }, { h: `Car on les voit se croiser sur le dessin`, ok: false }]),
+        hint: `Une justification doit être un <b>calcul ou une propriété</b>, pas une observation du dessin. Quel nombre décide du parallélisme ?`, sol: `${M("m=" + m1.tex() + "\\neq m'=" + m2.tex())} : les droites ne sont pas parallèles, donc sécantes.`
+      }, {
+        type: 'fields', q: `Calcule l'abscisse ${M('x_K')} en résolvant ${M(lin([[m1, 'x'], [p1, '']]) + '=' + lin([[m2, 'x'], [p2, '']]))}.`, layout: L_ONE('x_K='), check: R => R.v.eq(xK),
+        hint: `Regroupe les ${M('x')} d'un côté et les nombres de l'autre : ${M("(m-m')x=p'-p")}.`,
+        sol: MD(lin([[m1, 'x'], [p1, '']]) + '=' + lin([[m2, 'x'], [p2, '']]) + '\\iff ' + lin([[dm, 'x']]) + '=' + T(dp) + (dm.eq(1) ? '' : '\\iff x=' + T(xK)))
+      }, {
+        type: 'fields', q: `Calcule ${M('y_K')}.`, layout: L_ONE('y_K='), check: R => R.v.eq(yK), show: R => 'y_K=' + T(R.v) + '\\ \\text{ donc }\\ K' + '\\left(' + T(xK) + '\\,;\\,' + T(R.v) + '\\right)', reveal: ['K'],
+        hint: `Remplace ${M('x')} par ${M(T(xK))} dans l'équation de ${M('d_1')} (ou de ${M('d_2')}).`, sol: MD('y_K=' + m1.tex() + '\\times ' + TP(xK) + addC(p1) + '=' + T(yK)) + `${M(ptT('K', xK, yK))}`
+      }]
+    };
+  }
+}
+function gE_interVert() {
+  for (; ;) {
+    const m = randM(); const k = ri(-4, 4); const yK = ri(-3, 3); const p = F.of(yK).sub(m.mul(k)); if (!p.isInt() || Math.abs(p.val()) > 7) continue;
+    const [a, b, c] = redLine(m, p);
+    return {
+      title: 'Scanner + rampe', ctx: `Le scanner vertical ${M('d_1 : x=' + T(k))} croise la rampe ${M('d_2 : ' + redT(m, p))}.`,
+      fig: { view: V0, lines: [{ a: 1, b: 0, c: -k, col: 'c', lab: 'd_1' }, { a, b, c, col: 'm', lab: 'd_2' }], pts: [interPts([k, yK])] },
+      steps: [{
+        type: 'fields', q: `Donne directement l'abscisse du point d'intersection ${M('K')}.`, layout: L_ONE('x_K='), check: R => R.v.eq(k),
+        hint: `${M('K')} est sur ${M('d_1')}, donc son abscisse vérifie ${M('x=' + T(k))}.`, sol: M('x_K=' + T(k))
+      }, {
+        type: 'fields', q: `Calcule ${M('y_K')}.`, layout: L_ONE('y_K='), check: R => R.v.eq(yK), reveal: ['K'], show: R => 'y_K=' + T(R.v) + '\\ \\text{ donc }\\ K\\left(' + T(k) + '\\,;\\,' + T(R.v) + '\\right)',
+        hint: `Remplace ${M('x')} par ${M(T(k))} dans ${M(redT(m, p))}.`, sol: MD('y_K=' + m.tex() + '\\times ' + TP(k) + addC(p) + '=' + T(yK))
+      }]
+    };
+  }
+}
+function gE_interCart() {
+  for (; ;) {
+    const xK = ri(-3, 3), yK = ri(-3, 3);
+    const a1 = riNZ(-4, 4), b1 = riNZ(-3, 3), a2 = riNZ(-3, 3), b2 = pick([1, -1]);
+    const det = a1 * b2 - a2 * b1; if (det === 0) continue;
+    const c1 = -(a1 * xK + b1 * yK), c2 = -(a2 * xK + b2 * yK);
+    /* d2 : y = (-a2 x - c2)/b2 */
+    const m2 = fr(-a2, b2), p2 = fr(-c2, b2);
+    const sub = lin([[a1, 'x']]) + plusT(T(b1) + '\\left(' + lin([[m2, 'x'], [p2, '']]) + '\\right)') + (c1 ? plusT(T(c1)) : '') + '=0';
+    const coefX = F.of(a1).add(m2.mul(b1)), cst = p2.mul(b1).add(c1);
+    return {
+      title: 'Expert : système de collision', ctx: `Deux faisceaux sont programmés : ${M('d_1 : ' + cartT(a1, b1, c1))} et ${M('d_2 : ' + cartT(a2, b2, c2))}.`,
+      fig: { view: V0, lines: [{ a: a1, b: b1, c: c1, col: 'c', lab: 'd_1' }, { a: a2, b: b2, c: c2, col: 'm', lab: 'd_2' }], pts: [interPts([xK, yK])] },
+      steps: [{
+        type: 'fields', q: `Étape 1 : calcule ${M("ab'-a'b")}.`, layout: L_ONE("ab'-a'b="), check: R => R.v.eq(det),
+        hint: `${M('a=' + a1 + ',\\ b=' + b1)} ; ${M("a'=" + a2 + ",\\ b'=" + b2)}.`, sol: MD(T(a1) + '\\times ' + TP(b2) + '-' + TP(a2) + '\\times ' + TP(b1) + '=' + det)
+      }, posQcm('sec', `${M("ab'-a'b\\neq0")} signifie que les vecteurs directeurs ne sont pas colinéaires.`, `${M("ab'-a'b=" + det + "\\neq 0")} : sécantes.`),
+      {
+        type: 'fields', q: `Étape 3 : calcule les coordonnées du point d'intersection ${M('K')}.`, layout: L_PT('K'), check: R => R.x.eq(xK) && R.y.eq(yK), reveal: ['K'],
+        hint: `Isole ${M('y')} dans ${M('d_2')} : ${M(redT(m2, p2))}. Remplace ce ${M('y')} dans l'équation de ${M('d_1')} pour trouver ${M('x')}, puis calcule ${M('y')}.`,
+        sol: `${M('d_2 : ' + redT(m2, p2))}. Dans ${M('d_1')} : ${MD(sub + '\\iff ' + lin([[coefX, 'x'], [cst, '']]) + '=0\\iff x=' + T(xK))}puis ${M('y=' + T(yK))} : ${M(ptT('K', xK, yK))}.`
+      }]
+    };
+  }
+}
+function gE_parPt() {
+  const m = randM(), p = ri(-4, 4); let A; let p2; do { A = randPt(4, 4); p2 = F.of(A[1]).sub(m.mul(A[0])); } while (p2.eq(p) || !p2.isInt());
+  return {
+    title: 'Évitement', ctx: `Le mur laser ${M('D : ' + redT(m, p))} bloque le passage. Trace la route ${M("D'")} parallèle à ${M('D')} passant par ${M(ptT('A', A[0], A[1]))}.`,
+    steps: [{
+      type: 'fields', q: `Donne l'équation réduite de ${M("D'")}.`, layout: L_RED, show: showRed, preview: showRed, check: R => R.m.eq(m) && R.p.eq(p2),
+      hint: `Parallèles ${M("\\iff m=m'")} : ${M("D'")} a pour coefficient directeur ${M(m.tex())}. Remplace ensuite les coordonnées de ${M('A')} pour trouver ${M("p'")}.`,
+      sol: `${M("m'=" + m.tex())} ; ${M(T(A[1]) + '=' + m.tex() + '\\times ' + TP(A[0]) + "+p'")} donc ${M("p'=" + T(p2))} : ${M("D' : " + redT(m, p2))}.`
+    }]
+  };
+}
+function gE_param() {
+  for (; ;) {
+    const a = riNZ(-4, 4), c = riNZ(-6, 6), m0 = pick([fr(-4), fr(2), fr(-2), fr(3), fr(1, 2), fr(-3), fr(4)]); const k = F.of(a).div(m0); const p0 = ri(-4, 4);
+    const eq = lin([[a, 'x']]) + ' - ky' + plusT(T(c)) + ' = 0';
+    return {
+      title: 'Défi : valeur de paramètre', ctx: `Soit ${M('(d_1) : ' + eq)} et ${M('(d_2) : ' + redT(m0, p0))}, où ${M('k')} est un réel non nul.`,
+      steps: [{
+        type: 'fields', q: `Détermine ${M('k')} pour que ${M('(d_1)')} et ${M('(d_2)')} soient parallèles.`, layout: L_ONE('k='), check: R => R.v.eq(k),
+        hint: `Le coefficient directeur de ${M('(d_1)')} est ${M('-\\frac{a}{b}=-\\frac{' + a + '}{-k}=\\frac{' + a + '}{k}')}. Parallèles ${M("\\iff")} même coefficient directeur que ${M('(d_2)')}.`,
+        sol: MD('\\frac{' + a + '}{k}=' + m0.tex() + '\\iff k=\\frac{' + a + '}{' + m0.tex() + '}=' + k.tex())
+      }]
+    };
+  }
+}
+
+/* ======================== BOSS : COURS ======================== */
+const COURSE = [
+  [`Si ${M('A')} et ${M('B')} sont deux points distincts d'une droite ${M('d')}, alors … est un vecteur directeur de ${M('d')}.`, [M('\\overrightarrow{AB}'), M('\\overrightarrow{OA}'), M('\\vec{i}'), M('\\begin{pmatrix} x_A \\\\ y_B\\end{pmatrix}')]],
+  [`La droite d'équation ${M('ax+by+c=0')} admet pour vecteur directeur :`, [M('\\begin{pmatrix} -b \\\\ a\\end{pmatrix}'), M('\\begin{pmatrix} a \\\\ b\\end{pmatrix}'), M('\\begin{pmatrix} b \\\\ a\\end{pmatrix}'), M('\\begin{pmatrix} -a \\\\ b\\end{pmatrix}')]],
+  [`Dans l'équation réduite ${M('y=mx+p')}, le nombre ${M('m')} s'appelle :`, ['le coefficient directeur (la pente)', 'l\'ordonnée à l\'origine', 'l\'abscisse à l\'origine', 'le déterminant']],
+  [`Dans l'équation réduite ${M('y=mx+p')}, le nombre ${M('p')} s'appelle :`, ['l\'ordonnée à l\'origine', 'le coefficient directeur', 'la pente', 'le vecteur directeur']],
+  [`Si ${M('m<0')}, la droite d'équation ${M('y=mx+p')} :`, ['descend', 'monte', 'est horizontale', 'est verticale']],
+  [`Si ${M('m>0')}, la droite d'équation ${M('y=mx+p')} :`, ['monte', 'descend', 'est horizontale', 'passe par l\'origine']],
+  [`La droite d'équation réduite ${M('y=mx+p')} admet pour vecteur directeur :`, [M('\\begin{pmatrix} 1 \\\\ m\\end{pmatrix}'), M('\\begin{pmatrix} m \\\\ 1\\end{pmatrix}'), M('\\begin{pmatrix} m \\\\ p\\end{pmatrix}'), M('\\begin{pmatrix} 0 \\\\ p\\end{pmatrix}')]],
+  [`La droite ${M('y=mx+p')} coupe l'axe des ordonnées au point de coordonnées :`, [M('(0\\,;\\,p)'), M('(p\\,;\\,0)'), M('(0\\,;\\,m)'), M('(1\\,;\\,m)')]],
+  [`Si ${M('x_A\\neq x_B')}, le coefficient directeur de ${M('(AB)')} est :`, [M('\\frac{y_B-y_A}{x_B-x_A}'), M('\\frac{x_B-x_A}{y_B-y_A}'), M('\\frac{y_B+y_A}{x_B+x_A}'), M('y_B-y_A')]],
+  [`Si ${M('x_A=x_B')}, la droite ${M('(AB)')} est :`, ['verticale', 'horizontale', 'confondue avec l\'axe des abscisses', 'de coefficient directeur 0']],
+  [`Les droites ${M('y=mx+p')} et ${M("y=m'x+p'")} sont parallèles si et seulement si :`, [M("m=m'"), M("p=p'"), M("m=-m'"), M("m\\times m'=1")]],
+  [`Deux droites sont parallèles si et seulement si un vecteur directeur de l'une est … à un vecteur directeur de l'autre.`, ['colinéaire', 'orthogonal', 'de même longueur', 'opposé']],
+  [`Si ${M("m\\neq m'")}, les droites ${M('y=mx+p')} et ${M("y=m'x+p'")} sont :`, ['sécantes', 'strictement parallèles', 'confondues', 'verticales']]
+];
+function gZ_course(i) {
+  const [q, o] = COURSE[i];
+  return { title: 'Archive du cours', ctx: `Complète la donnée manquante du protocole :`, steps: [{ type: 'qcm', q, options: shuffle(o.map((h, j) => ({ h, ok: j === 0 }))), hint: `Ouvre le carnet de méthode (bouton « Aide ») : la réponse y est écrite.`, sol: `Réponse : ${o[0]}.` }] };
+}
+
+/* ======================== MONDES & NIVEAUX ======================== */
+const WORLDS = [
+  {
+    id: 'A', name: 'Secteur Alpha', sub: 'Vecteur directeur', col: '#2ef2ff', icon: 'arrow', story: 'Les propulseurs des drones sont déréglés. Recalibre leurs vecteurs de poussée !',
+    levels: [
+      { id: 'A1', name: 'Calibrage du canon', desc: 'Lire un vecteur directeur et calculer AB', gen: () => shuffle([gA_read, gA_read, gA_read, gA_two, gA_two]).map(f => f()) },
+      { id: 'A2', name: 'Champs de force', desc: 'Vecteur directeur depuis ax + by + c = 0', gen: () => [gA_eq('gen'), gA_eq(pick(['b0', 'a0'])), gA_eq('c0'), gA_multi(), gA_multi()] },
+      { id: 'A3', name: 'Défi des propulseurs', desc: 'Colinéarité et paramètre inconnu', gen: () => [gA_twoDiff(), gA_det(), gA_det(), gA_kDir(), gA_kPt()] }]
+  },
+  {
+    id: 'B', name: 'Secteur Beta', sub: 'Équation cartésienne', col: '#ff3ea5', icon: 'radar', story: 'Le radar détecte des balises suspectes. Programme les faisceaux et scanne le secteur.',
+    levels: [
+      { id: 'B1', name: 'Scanner de balises', desc: 'Un point appartient-il à la droite ?', gen: () => [gB_test(), gB_pick(), gB_missing(), gB_pick(), gB_missing()] },
+      { id: 'B2', name: 'Programmer un faisceau', desc: 'Équation avec un point et un vecteur', gen: () => [gB_buildSteps(), gB_buildSteps(), gB_buildSteps(), gB_buildDirect(), gB_buildDirect()] },
+      { id: 'B3', name: 'Relais & triangle', desc: 'Deux points, parallèle, médiane', gen: () => [gB_twoPts(), gB_twoPts(), gB_parallel(), gB_triangle()] }]
+  },
+  {
+    id: 'C', name: 'Secteur Gamma', sub: 'Représenter une droite', col: '#9dff4a', icon: 'pen', story: 'Les rails lumineux sont éteints. Trace-les sur la grille pour rallumer le secteur.',
+    levels: [
+      { id: 'C1', name: 'Dessine le faisceau', desc: 'Tracer depuis ax + by + c = 0', gen: () => [gC_scaf(), gC_drawCart(), gC_drawCart(), gC_drawCart()] },
+      { id: 'C2', name: 'Rampes de lancement', desc: 'Tracer depuis y = mx + p', gen: () => [gC_scafRed(), gC_drawRed(), gC_drawRed(), gC_drawRed()] },
+      { id: 'C3', name: 'Pièges du secteur', desc: 'Droites verticales et horizontales', gen: () => [gC_nature(), gC_special('x'), gC_special('y'), gC_special('bx'), gC_special('ay')] }]
+  },
+  {
+    id: 'D', name: 'Secteur Delta', sub: 'Équation réduite & pente', col: '#ffb02e', icon: 'ramp', story: 'Le drone roulant doit franchir les rampes du canyon sans décrocher.',
+    levels: [
+      { id: 'D1', name: 'Lecture express', desc: 'Lire m et p, signe de m', gen: () => [gD_read(true), gD_read(true), gD_sign(), gD_match(), gD_read(false)] },
+      { id: 'D2', name: 'Calcul de pente', desc: 'm = Δy/Δx, cartésienne → réduite', gen: () => [gD_two(), gD_two(), gD_vertical(), gD_cart2red(), gD_ptvec()] },
+      { id: 'D3', name: 'Rampes & pourcentages', desc: 'Modéliser une pente réelle', gen: () => [gD_percent(false), gD_percent(true), gD_percentInv(), gD_ramp(), gD_chercher()] }]
+  },
+  {
+    id: 'E', name: 'Secteur Epsilon', sub: 'Positions relatives', col: '#a07bff', icon: 'cross', story: 'Des faisceaux se croisent partout. Diagnostique les collisions et verrouille les nœuds.',
+    levels: [
+      { id: 'E1', name: 'Diagnostic de collision', desc: 'Parallèles, confondues ou sécantes ?', gen: () => [gE_diag(), gE_diag(), gE_diag(), gE_leo(), gE_diag()] },
+      { id: 'E2', name: 'Nœuds de convergence', desc: 'Point d\'intersection (équations réduites)', gen: () => [gE_interRed(false), gE_interRed(false), gE_interVert(), gE_interRed(true), gE_parPt()] },
+      { id: 'E3', name: 'Système de collision', desc: 'Cartésiennes, paramètre, raisonnement', gen: () => [gE_interCart(), gE_interCart(), gE_param(), gE_leo(), gE_parPt()] }]
+  },
+  {
+    id: 'Z', name: 'Le Noyau', sub: 'Boss final : tout le chapitre', col: '#ff4b4b', icon: 'core', story: 'Le Noyau central du Grid est corrompu. Seul un Runner qui maîtrise tout le chapitre peut le réparer.',
+    levels: [
+      { id: 'Z1', name: 'Réparer le Noyau', desc: 'Révision générale (8 épreuves)', gen: () => { const ids = shuffle([...COURSE.keys()]).slice(0, 3); return [...ids.map(gZ_course), gA_eq(), gB_buildDirect(), gC_drawRed(), gD_two(), gE_interRed(false)]; } }]
+  }
+];
+const ALL_LEVELS = WORLDS.flatMap(w => w.levels.map(l => Object.assign(l, { world: w })));
+
+/* ================= INTERFACE : stockage, avatars, VEKTOR, son, carte, niveaux ================= */
+const $ = s => document.querySelector(s);
+const TEACHER_CODE = 'TSITSEL';
+const STORE = 'gridrunner-ch14-v1';
+let DB = { profiles: {}, current: null, sound: true, big: false };
+try { const raw = localStorage.getItem(STORE); if (raw) DB = Object.assign(DB, JSON.parse(raw)); } catch (e) { }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) { } }
+const prof = () => DB.profiles[DB.current];
+const lvIndex = id => ALL_LEVELS.findIndex(l => l.id === id);
+const rec = (p, id) => (p.lv && p.lv[id]) || null;
+function unlocked(p, id) { const i = lvIndex(id); if (p.teacher || i === 0) return true; const prev = rec(p, ALL_LEVELS[i - 1].id); return !!(prev && prev.done); }
+const worldUnlocked = (p, w) => unlocked(p, w.levels[0].id);
+const starsOf = p => ALL_LEVELS.reduce((s, l) => s + ((rec(p, l.id) || {}).stars || 0), 0);
+
+/* ---------- icônes ---------- */
+const ICON = {
+  arrow: '<svg viewBox="0 0 24 24"><path d="M4 18 18 6M10 6h8v8"/></svg>',
+  radar: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 19 6"/></svg>',
+  pen: '<svg viewBox="0 0 24 24"><path d="M3 21 21 3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="7" r="2"/></svg>',
+  ramp: '<svg viewBox="0 0 24 24"><path d="M3 20h18L21 6z"/><path d="M14 20v-5h7"/></svg>',
+  cross: '<svg viewBox="0 0 24 24"><path d="M3 18 21 6M3 6l18 12"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  core: '<svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><circle cx="12" cy="12" r="3.5"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  snd: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg>',
+  txt: '<svg viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M6 14h6M16 12h6M19 9v6"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 9v12h14V9"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>'
+};
+function starSvg(on, c = '#ffd23e') { return `<svg viewBox="0 0 24 24" class="${on ? 'on' : ''}"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="${on ? c : 'rgba(255,255,255,.12)'}" stroke="${on ? '#fff6c8' : 'rgba(255,255,255,.25)'}" stroke-width="1"/></svg>`; }
+const starsRow = n => `<span class="stars">${[0, 1, 2].map(i => starSvg(i < n)).join('')}</span>`;
+
+/* ---------- avatars (originaux) ---------- */
+const AVATARS = [
+  { n: 'Volt', c: '#2ef2ff', v: 'band', a: 'antenna' }, { n: 'Nova', c: '#ff3ea5', v: 'v', a: 'ears' },
+  { n: 'Pixel', c: '#9dff4a', v: 'dots', a: 'crest' }, { n: 'Glitch', c: '#ffb02e', v: 'mono', a: 'horns' },
+  { n: 'Byte', c: '#a07bff', v: 'band', a: 'halo' }, { n: 'Nyx', c: '#ff5f5f', v: 'v', a: 'phones' },
+  { n: 'Flux', c: '#3dffcf', v: 'mono', a: 'spikes' }, { n: 'Zéro', c: '#f2f5ff', v: 'dots', a: 'antenna2' }];
+function avatar(i) {
+  const A = AVATARS[i % AVATARS.length], c = A.c, id = 'g' + i + Math.random().toString(36).slice(2, 7);
+  const acc = {
+    antenna: `<path d="M50 18V6" stroke="${c}" stroke-width="3"/><circle cx="50" cy="6" r="4" fill="${c}"/>`,
+    antenna2: `<path d="M38 22 30 8M62 22l8-14" stroke="${c}" stroke-width="3"/><circle cx="30" cy="8" r="3.5" fill="${c}"/><circle cx="70" cy="8" r="3.5" fill="${c}"/>`,
+    ears: `<path d="M28 30 26 8l16 14zM72 30l2-22-16 14z" fill="url(#h${id})" stroke="${c}" stroke-width="2"/>`,
+    crest: `<path d="M40 22 50 0l10 22z" fill="${c}" opacity=".9"/>`,
+    horns: `<path d="M30 26C22 20 22 10 26 4c2 8 8 12 12 14zM70 26c8-6 8-16 4-22-2 8-8 12-12 14z" fill="${c}"/>`,
+    halo: `<ellipse cx="50" cy="9" rx="20" ry="5" fill="none" stroke="${c}" stroke-width="3"/>`,
+    phones: `<path d="M24 46a26 26 0 0 1 52 0" fill="none" stroke="${c}" stroke-width="4"/><rect x="18" y="40" width="10" height="16" rx="4" fill="${c}"/><rect x="72" y="40" width="10" height="16" rx="4" fill="${c}"/>`,
+    spikes: `<path d="M30 24 34 8l6 12 10-16 10 16 6-12 4 16z" fill="${c}" opacity=".85"/>`
+  }[A.a];
+  const vis = {
+    band: `<rect x="31" y="38" width="38" height="13" rx="6.5" fill="${c}" filter="url(#f${id})"/><rect x="35" y="41" width="12" height="3" rx="1.5" fill="#fff" opacity=".8"/>`,
+    v: `<path d="M30 37l20 13 20-13v7L50 57 30 44z" fill="${c}" filter="url(#f${id})"/>`,
+    dots: `<circle cx="41" cy="45" r="6" fill="${c}" filter="url(#f${id})"/><circle cx="59" cy="45" r="6" fill="${c}" filter="url(#f${id})"/><circle cx="43" cy="43" r="2" fill="#fff"/><circle cx="61" cy="43" r="2" fill="#fff"/>`,
+    mono: `<rect x="30" y="41" width="40" height="7" rx="3.5" fill="${c}" filter="url(#f${id})"/><circle cx="50" cy="44.5" r="3" fill="#fff"/>`
+  }[A.v];
+  return `<svg viewBox="0 0 100 100"><defs><radialGradient id="b${id}" cx="50%" cy="40%"><stop offset="0" stop-color="#1b2b5e"/><stop offset="1" stop-color="#050a1c"/></radialGradient>
+  <linearGradient id="h${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4a80"/><stop offset="1" stop-color="#0d1430"/></linearGradient>
+  <filter id="f${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <circle cx="50" cy="50" r="48" fill="url(#b${id})" stroke="${c}" stroke-width="2" opacity=".95"/>
+  <path d="M16 96c4-18 18-26 34-26s30 8 34 26" fill="url(#h${id})" stroke="${c}" stroke-width="2"/><path d="M40 72h20l-4 10h-12z" fill="${c}" opacity=".6"/>
+  ${acc}<circle cx="50" cy="45" r="26" fill="url(#h${id})" stroke="${c}" stroke-width="2.5"/><path d="M30 34a24 24 0 0 1 18-12" stroke="#fff" stroke-width="2" opacity=".35" fill="none"/>${vis}</svg>`;
+}
+
+/* ---------- VEKTOR, le drone-assistant ---------- */
+let VKN = 0;
+function vektorSvg() {
+  const u = 'vk' + (++VKN);
+  return `<svg viewBox="0 0 160 176" class="vsvg" data-mood="idle" aria-label="VEKTOR, le drone assistant">
+<style>.vsvg .flo{animation:vfl 3.2s ease-in-out infinite}@keyframes vfl{50%{transform:translateY(-7px)}}
+.vsvg .fl{transform-origin:80px 140px;animation:vfire .18s ease-in-out infinite alternate}@keyframes vfire{to{transform:scaleY(.65)}}
+.vsvg .ant{animation:vant 1.6s ease-in-out infinite}@keyframes vant{50%{opacity:.35}}
+.vsvg .eye{transform-box:fill-box;transform-origin:center;animation:vblink 4.5s infinite}@keyframes vblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.vsvg .m{display:none}.vsvg[data-mood=idle] .m-idle,.vsvg[data-mood=happy] .m-happy,.vsvg[data-mood=sad] .m-sad,.vsvg[data-mood=think] .m-think{display:inline}
+.vsvg[data-mood=happy] .flo{animation:vjump .5s ease-out 2}@keyframes vjump{40%{transform:translateY(-16px) rotate(-4deg)}}
+.vsvg[data-mood=sad] .flo{animation:vsad .45s 2}@keyframes vsad{25%{transform:translateX(-5px) rotate(-5deg)}75%{transform:translateX(5px) rotate(5deg)}}</style>
+<defs><radialGradient id="${u}b" cx="38%" cy="30%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#bcd0f5"/><stop offset="1" stop-color="#3a4a7e"/></radialGradient>
+<linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#2ef2ff"/><stop offset="1" stop-color="#ff3ea5" stop-opacity="0"/></linearGradient>
+<filter id="${u}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<ellipse cx="80" cy="168" rx="34" ry="5" fill="#2ef2ff" opacity=".18"/>
+<g class="flo">
+ <g class="fl"><path d="M66 128q14 44 28 0z" fill="url(#${u}f)" filter="url(#${u}g)"/></g>
+ <path d="M58 118h44l-6 14H64z" fill="#27335f" stroke="#2ef2ff" stroke-width="2"/>
+ <path d="M80 30V12" stroke="#bcd0f5" stroke-width="3"/><circle class="ant" cx="80" cy="10" r="6" fill="#ff3ea5" filter="url(#${u}g)"/>
+ <path d="M28 70q-18 4-20 22l20-6zM132 70q18 4 20 22l-20-6z" fill="#3a4a7e" stroke="#2ef2ff" stroke-width="2"/>
+ <circle cx="80" cy="76" r="50" fill="url(#${u}b)" stroke="#2ef2ff" stroke-width="2.5"/>
+ <circle cx="32" cy="76" r="9" fill="#27335f" stroke="#2ef2ff" stroke-width="2"/><circle cx="128" cy="76" r="9" fill="#27335f" stroke="#2ef2ff" stroke-width="2"/>
+ <rect x="44" y="52" width="72" height="46" rx="20" fill="#061026" stroke="#2ef2ff" stroke-width="2"/>
+ <path d="M50 60q10-6 26-6" stroke="#fff" stroke-width="2" opacity=".25" fill="none"/>
+ <g filter="url(#${u}g)" fill="#2ef2ff" stroke="#2ef2ff">
+  <g class="m m-idle"><rect class="eye" x="60" y="64" width="12" height="17" rx="6"/><rect class="eye" x="88" y="64" width="12" height="17" rx="6"/><path d="M72 89q8 5 16 0" fill="none" stroke-width="3" stroke-linecap="round"/></g>
+  <g class="m m-happy" fill="none" stroke-width="4" stroke-linecap="round"><path d="M58 76q8-12 16 0M86 76q8-12 16 0"/><path d="M68 86q12 10 24 0" stroke="#ff3ea5"/></g>
+  <g class="m m-sad" fill="none" stroke-width="4" stroke-linecap="round" stroke="#ffb02e"><path d="M58 72l14-7M102 72l-14-7"/><circle cx="66" cy="78" r="3" fill="#ffb02e"/><circle cx="94" cy="78" r="3" fill="#ffb02e"/><path d="M70 92q10-7 20 0"/></g>
+  <g class="m m-think"><rect class="eye" x="60" y="70" width="14" height="6" rx="3"/><rect x="88" y="62" width="12" height="17" rx="6"/><path d="M72 90h14" fill="none" stroke-width="3" stroke-linecap="round"/></g>
+ </g>
+</g></svg>`;
+}
+function setMood(m) { document.querySelectorAll('.vsvg').forEach(s => { s.dataset.mood = 'idle'; requestAnimationFrame(() => s.dataset.mood = m); }); }
+function say(html, kind = '', mood = 'idle') {
+  const b = $('#bubble'); b.className = 'bubble ' + kind; b.innerHTML = `<span class="who">VEKTOR</span>${html}`; setMood(mood);
+}
+const VK = {
+  ok: ['Calcul verrouillé ! Le laser est parfaitement aligné.', 'Impeccable. Même mon processeur est jaloux.', 'Exact ! Le Grid t\'applaudit (en binaire).', 'Trajectoire validée. On enchaîne !', 'Bien joué, Runner ! Je note ça dans ma mémoire flash.', 'Précision chirurgicale. Respect.'],
+  hint: ['Hmm… mon capteur détecte une petite erreur. Indice :', 'Presque ! Laisse-moi t\'aider :', 'Oups, le laser a dévié. Regarde :', 'Pas de panique, même les drones se trompent. Indice :'],
+  life: ['Bzzzt ! Une cellule d\'énergie en moins… Lis bien la correction, elle est précieuse.', 'Aïe ! Ça arrive aux meilleurs Runners. Étudie la correction et on repart.', 'Cellule perdue. Respire, lis la correction, et on continue ensemble.'],
+  tips: ['Astuce : une fraction s\'écrit 3/4, un décimal 0,5 et un négatif -2.', 'Le bouton « Aide » ouvre le carnet de méthode. Il ne coûte rien !', 'Dans ax + by + c = 0, le vecteur directeur est (−b ; a). Le signe moins va sur b !', 'Arrivée moins départ : x_B − x_A. Toujours.', 'm > 0 : ça monte. m < 0 : ça descend. Comme mon moral quand tu oublies une parenthèse.', 'Les vecteurs colinéaires, c\'est comme des drones qui volent dans la même direction (ou la direction opposée).', 'Je suis un drone, mais je rêve d\'être une droite : infinie dans les deux sens.']
+};
+
+/* ---------- son (WebAudio, synthétisé) ---------- */
+let AC = null;
+function tone(f, d = .12, type = 'square', g = .05, t0 = 0) {
+  if (!DB.sound) return; try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + t0;
+    const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(v).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) { }
+}
+const SFX = {
+  click: () => tone(660, .05, 'square', .025), ok: () => { tone(660, .1); tone(990, .14, 'square', .05, .09); },
+  bad: () => { tone(220, .18, 'sawtooth', .04); }, life: () => { tone(300, .15, 'sawtooth', .05); tone(160, .3, 'sawtooth', .05, .14); },
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .16, 'square', .045, i * .11)), lose: () => [392, 311, 247, 196].forEach((f, i) => tone(f, .2, 'triangle', .06, i * .14))
+};
+
+/* ---------- fond animé : sol en grille perspective ---------- */
+(function bg() {
+  const c = $('#bgfx'), x = c.getContext('2d'); let W, H, t = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stars = Array.from({ length: 90 }, () => [Math.random(), Math.random() * .55, Math.random() * 1.4 + .3]);
+  function size() { const r = Math.min(devicePixelRatio || 1, 2); W = c.width = innerWidth * r; H = c.height = innerHeight * r; }
+  function frame() {
+    x.fillStyle = '#04060f'; x.fillRect(0, 0, W, H);
+    const hz = H * .58;
+    const sky = x.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#04060f'); sky.addColorStop(1, '#1a0b33'); x.fillStyle = sky; x.fillRect(0, 0, W, hz);
+    for (const [sx, sy, r] of stars) { x.fillStyle = `rgba(200,235,255,${.35 + .35 * Math.sin(t / 40 + sx * 50)})`; x.fillRect(sx * W, sy * H, r, r); }
+    const sun = x.createRadialGradient(W / 2, hz, 0, W / 2, hz, H * .5); sun.addColorStop(0, 'rgba(255,62,165,.45)'); sun.addColorStop(.4, 'rgba(255,62,165,.1)'); sun.addColorStop(1, 'rgba(255,62,165,0)'); x.fillStyle = sun; x.fillRect(0, 0, W, H);
+    /* montagnes filaires */
+    x.strokeStyle = 'rgba(160,123,255,.35)'; x.lineWidth = 1.5; x.beginPath();
+    for (let i = 0; i <= 24; i++) { const px = i / 24 * W, py = hz - (Math.abs(Math.sin(i * 1.7)) * .16 + Math.abs(Math.sin(i * .6)) * .08) * H; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
+    x.fillStyle = '#05040f'; x.fillRect(0, hz, W, H - hz);
+    x.strokeStyle = 'rgba(46,242,255,.32)'; x.lineWidth = 1;
+    for (let i = -24; i <= 24; i++) { x.beginPath(); x.moveTo(W / 2 + i * W * .012, hz); x.lineTo(W / 2 + i * W * .2, H); x.stroke(); }
+    const off = (t % 60) / 60;
+    for (let k = 0; k < 18; k++) { const z = (k + off) / 18, y = hz + (H - hz) * z * z; x.globalAlpha = Math.min(1, z * 1.6); x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
+    x.globalAlpha = 1; const hl = x.createLinearGradient(0, hz - 2, 0, hz + 6); hl.addColorStop(0, 'rgba(255,62,165,0)'); hl.addColorStop(.5, 'rgba(255,120,200,.9)'); hl.addColorStop(1, 'rgba(255,62,165,0)'); x.fillStyle = hl; x.fillRect(0, hz - 2, W, 8);
+    x.fillStyle = 'rgba(4,6,15,.35)'; x.fillRect(0, 0, W, H);
+  }
+  size(); addEventListener('resize', () => { size(); frame(); }); frame();
+  if (!reduce) { let last = 0; const loop = ts => { if (!document.hidden && ts - last > 33) { t += 1; frame(); last = ts; } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+})();
+
+/* ---------- écrans ---------- */
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 2600); }
+function modal(html, color) { const m = $('#modal'), c = $('#mcard'); c.style.setProperty('--c', color || 'var(--cy)'); c.innerHTML = html; m.classList.add('on'); c.scrollTop = 0; const f = c.querySelector('[data-focus]') || c.querySelector('button'); if (f) f.focus({ preventScroll: true }); c.scrollTop = 0; }
+function closeModal() { $('#modal').classList.remove('on'); }
+function applyPrefs() { document.body.classList.toggle('big', !!DB.big); }
+function topbar(el, opts = {}) {
+  const p = prof(); el.innerHTML = `${opts.back ? `<button class="ibtn" data-a="hub" aria-label="Retour à la carte">${ICON.back}</button>` : ''}
+  <div class="logo">GRID RUNNER<small>SECTEUR 14 · DROITES DU PLAN</small></div><div class="sp"></div>
+  <button class="ibtn ${DB.big ? '' : 'off'}" data-a="big" aria-label="Agrandir le texte" title="Texte plus grand">${ICON.txt}</button>
+  <button class="ibtn ${DB.sound ? '' : 'off'}" data-a="snd" aria-label="Son" title="Son">${ICON.snd}</button>
+  <button class="pchip" data-a="prof" aria-label="Mon profil"><span class="av">${avatar(p.avatar)}</span><span><b></b><span>★ ${starsOf(p)} / ${ALL_LEVELS.length * 3}</span>${p.teacher ? '<span class="teach"> · PROF</span>' : ''}</span></button>`;
+  el.querySelector('.pchip b').textContent = p.name;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
+  if (k === 'hub') { if (G && !G.over && $('#scr-level').classList.contains('on') && !a.closest('#mcard') ) { modal(`<h2>Quitter la mission ?</h2><p>Ta progression dans ce niveau sera perdue (rien n'est perdu dans les niveaux déjà validés).</p><div class="mfoot"><button class="btn ghost" data-a="close" data-focus>Rester</button><button class="btn mg" id="quitok">Quitter</button></div>`, 'var(--mg)'); $('#quitok').onclick = () => { G.over = true; closeModal(); openHub(); }; return; } closeModal(); openHub(); } else if (k === 'prof') { openProfile(); }
+  else if (k === 'snd') { DB.sound = !DB.sound; save(); a.classList.toggle('off', !DB.sound); SFX.click(); }
+  else if (k === 'big') { DB.big = !DB.big; save(); applyPrefs(); a.classList.toggle('off', !DB.big); }
+  else if (k === 'close') closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').classList.contains('on') && $('#mcard [data-a=close]')) closeModal(); });
+
+/* ---------- connexion ---------- */
+let pickAv = 0;
+function openLogin() {
+  show('scr-login'); $('#vek-hero').innerHTML = vektorSvg();
+  const ps = Object.values(DB.profiles);
+  $('#known').innerHTML = ps.length ? `<h2>Reprendre ma partie</h2><div class="plist">${ps.map(p => `<button class="pcard" data-pid="${escH(p.id)}"><span class="av">${avatar(p.avatar)}</span><b>${escH(p.name)}</b><small>★ ${starsOf(p)}</small></button>`).join('')}</div><div class="sep"></div>` : '';
+  $('#avpick').innerHTML = AVATARS.map((a, i) => `<button class="${i === pickAv ? 'sel' : ''}" data-av="${i}" aria-label="Avatar ${a.n}">${avatar(i)}<small>${a.n}</small></button>`).join('');
+}
+$('#scr-login').addEventListener('click', e => {
+  const av = e.target.closest('[data-av]'); if (av) { pickAv = +av.dataset.av; document.querySelectorAll('#avpick button').forEach((b, i) => b.classList.toggle('sel', i === pickAv)); SFX.click(); return; }
+  const pc = e.target.closest('[data-pid]'); if (pc) { DB.current = pc.dataset.pid; save(); SFX.ok(); openHub(true); }
+});
+function newProfile(name, av, teacher) {
+  const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  DB.profiles[id] = { id, name, avatar: av, teacher: !!teacher, lv: {}, created: Date.now() }; DB.current = id; save(); return DB.profiles[id];
+}
+$('#go').onclick = () => { const n = $('#nm').value.trim(); if (!n) { $('#nm').classList.add('shake'); $('#nm').focus(); setTimeout(() => $('#nm').classList.remove('shake'), 500); toast('Écris ton prénom pour créer ton Runner.'); return; } newProfile(n, pickAv); SFX.win(); openHub(true); };
+$('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+function tryTeacher(code, onProfile) {
+  if (code.trim().toUpperCase() !== TEACHER_CODE) { SFX.bad(); toast('Code incorrect.'); return false; }
+  if (onProfile && prof()) { prof().teacher = true; save(); }
+  else { const ex = Object.values(DB.profiles).find(p => p.teacher && p.name === 'Professeur'); if (ex) { DB.current = ex.id; ex.teacher = true; save(); } else newProfile('Professeur', 7, true); }
+  SFX.win(); toast('Mode professeur activé : tous les niveaux sont débloqués.'); return true;
+}
+$('#tgo').onclick = () => { if (tryTeacher($('#tcode').value)) openHub(); };
+$('#tcode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#tgo').click(); });
+
+/* ---------- hub ---------- */
+const NODE_POS = [[10, 70], [26, 32], [43, 68], [60, 32], [76, 68], [91, 30]];
+function openHub(greet) {
+  const p = prof(); if (!p) return openLogin();
+  show('scr-hub'); topbar($('#tb-hub'));
+  const map = $('#map');
+  let cur = null; for (const w of WORLDS) for (const l of w.levels) if (!cur && unlocked(p, l.id) && !(rec(p, l.id) || {}).done) cur = w.id;
+  const path = [0, 1, 2, 3, 4].map(i => NODE_POS[i]);
+  const rails = path.slice(1).map((q, i) => { const a = path[i], w = WORLDS[i + 1]; const on = worldUnlocked(p, w);
+    return `<line x1="${a[0]}%" y1="${a[1]}%" x2="${q[0]}%" y2="${q[1]}%" class="rail ${on ? 'on' : ''}" stroke="${on ? WORLDS[i].col : 'rgba(255,255,255,.15)'}" style="filter:drop-shadow(0 0 4px ${WORLDS[i].col})"/>`; }).join('')
+    + `<line x1="${NODE_POS[4][0]}%" y1="${NODE_POS[4][1]}%" x2="${NODE_POS[5][0]}%" y2="${NODE_POS[5][1]}%" class="rail ${worldUnlocked(p, WORLDS[5]) ? 'on' : ''}" stroke="${worldUnlocked(p, WORLDS[5]) ? '#ff4b4b' : 'rgba(255,255,255,.12)'}"/>`;
+  map.innerHTML = `<svg class="rails">${rails}</svg>` + WORLDS.map((w, i) => {
+    const un = worldUnlocked(p, w), done = w.levels.filter(l => (rec(p, l.id) || {}).done).length;
+    return `<button class="node ${un ? '' : 'lock'} ${cur === w.id ? 'cur' : ''} ${w.id === 'Z' ? 'boss' : ''}" style="--c:${w.col};left:${NODE_POS[i][0]}%;top:${NODE_POS[i][1]}%" data-w="${w.id}" aria-label="${w.name} : ${w.sub}${un ? '' : ' (verrouillé)'}">
+      ${un ? '' : `<span class="lk">${ICON.lock}</span>`}<span class="hex">${w.id === 'Z' ? ICON.core : `<span class="let">${w.id}</span>`}</span>
+      <span class="nm">${w.name}</span><span class="sb">${w.sub}</span><span class="pr">${w.levels.map(l => `<i class="${(rec(p, l.id) || {}).done ? 'f' : ''}"></i>`).join('')}</span></button>`;
+  }).join('');
+  const total = ALL_LEVELS.filter(l => (rec(p, l.id) || {}).done).length;
+  $('#hubmsg').textContent = total === 0 ? `Bienvenue ${p.name} ! Commence par le Secteur Alpha : les secteurs se débloquent dans l'ordre du cours.` : total === ALL_LEVELS.length ? `Le Grid est entièrement réparé. Bravo ${p.name} ! Tu peux rejouer pour viser 3 étoiles partout.` : `${total} niveau${total > 1 ? 'x' : ''} sur ${ALL_LEVELS.length} réparé${total > 1 ? 's' : ''}. Continue, ${p.name} !`;
+  if (greet) toast(p.teacher ? 'Mode professeur : accès total.' : `Connexion établie. Bonne mission, ${p.name} !`);
+}
+$('#map').addEventListener('click', e => { const n = e.target.closest('[data-w]'); if (!n) return; const w = WORLDS.find(w => w.id === n.dataset.w); if (!worldUnlocked(prof(), w)) { SFX.bad(); toast('Secteur verrouillé : termine d\'abord le secteur précédent.'); return; } SFX.click(); openSector(w); });
+function openSector(w) {
+  const p = prof(), box = $('#sbox'); box.style.setProperty('--c', w.col);
+  box.innerHTML = `<div class="kick orb" style="font-size:.75em;letter-spacing:.18em;color:var(--dim)">${w.id === 'Z' ? 'BOSS FINAL' : 'SECTEUR ' + w.id}</div><h2>${w.name} · ${w.sub}</h2><p class="story">${w.story}</p>
+  <div class="lvls">${w.levels.map((l, i) => { const un = unlocked(p, l.id), r = rec(p, l.id) || {};
+    return `<div class="lv ${un ? '' : 'lock'}"><div class="num">${un ? i + 1 : ICON.lock.replace('<svg', '<svg style="width:22px;stroke:currentColor;fill:none;stroke-width:2"')}</div>
+    <div><h3>Niveau ${i + 1} · ${l.name}</h3><p>${l.desc}</p>${r.tries ? `<div class="row" style="margin-top:6px;gap:8px">${starsRow(r.stars || 0)}<span style="font-size:.82em;color:var(--dim)">Maîtrise ${r.best || 0} %</span></div><div class="bar"><i style="width:${r.best || 0}%"></i></div>` : ''}</div>
+    <div class="acts"><button class="btn ghost sm" data-meth="${w.id}">Méthode</button><button class="btn ${un ? 'pri' : ''} sm" data-play="${l.id}" ${un ? '' : 'disabled'}>${r.done ? 'Rejouer' : 'Lancer'}</button></div></div>`; }).join('')}</div>
+  <div class="mfoot"><button class="btn ghost" id="sclose">Fermer</button></div>`;
+  $('#sector').classList.add('on'); $('#sclose').focus();
+}
+$('#sector').addEventListener('click', e => {
+  if (e.target.id === 'sector' || e.target.id === 'sclose') { $('#sector').classList.remove('on'); return; }
+  const m = e.target.closest('[data-meth]'); if (m) { const w = WORLDS.find(w => w.id === m.dataset.meth); modal(methodHtml(w) + `<div class="mfoot"><button class="btn" data-a="close" data-focus>Compris !</button></div>`, w.col); return; }
+  const pl = e.target.closest('[data-play]'); if (pl) { $('#sector').classList.remove('on'); startLevel(pl.dataset.play); }
+});
+function methodHtml(w) { const m = METHODS[w.id]; return `<div class="kick">CARNET DE MÉTHODE · ${w.name.toUpperCase()}</div><h2>${m.title}</h2>${m.html()}`; }
+
+/* ---------- profil ---------- */
+function openProfile() {
+  const p = prof(); show('scr-profile'); topbar($('#tb-prof'), { back: true });
+  const tried = ALL_LEVELS.filter(l => rec(p, l.id)); const done = ALL_LEVELS.filter(l => (rec(p, l.id) || {}).done).length;
+  const avg = tried.length ? Math.round(tried.reduce((s, l) => s + (rec(p, l.id).best || 0), 0) / tried.length) : 0;
+  $('#profbody').innerHTML = `<div class="panel pid"><span class="av">${avatar(p.avatar)}</span><h2 id="pname"></h2>${p.teacher ? '<span class="teach">MODE PROFESSEUR</span>' : ''}
+   <div class="kpis"><div class="kpi"><b>${starsOf(p)}</b><span>étoiles / ${ALL_LEVELS.length * 3}</span></div><div class="kpi"><b>${done}</b><span>niveaux / ${ALL_LEVELS.length}</span></div><div class="kpi"><b>${avg}%</b><span>maîtrise moy.</span></div></div>
+   <div style="width:100%;text-align:left"><p class="lbl">Modifier mon prénom</p><input class="inp" id="pn" maxlength="20"></div>
+   <div style="width:100%;text-align:left"><p class="lbl">Changer d'avatar</p><div class="avpick" id="pav">${AVATARS.map((a, i) => `<button class="${i === p.avatar ? 'sel' : ''}" data-pav="${i}" aria-label="Avatar ${a.n}">${avatar(i)}</button>`).join('')}</div></div>
+   <div style="width:100%;text-align:left"><p class="lbl">Code professeur</p><div class="row"><input class="inp" id="ptc" style="flex:1" placeholder="Code" autocomplete="off"><button class="btn ghost sm" id="ptgo">OK</button></div></div>
+   <div class="row" style="width:100%"><button class="btn ghost" style="flex:1" id="swap">Changer de Runner</button><button class="btn mg sm" id="del">Supprimer</button></div></div>
+  <div><p class="legend"><b>Maîtrise</b> = pourcentage d'étapes réussies du premier coup (meilleur essai). <b>Étoiles</b> = cellules d'énergie restantes à la fin du niveau.</p><div class="wcards">${WORLDS.map(w => {
+    const ls = w.levels.map(l => ({ l, r: rec(p, l.id) || {} })); const wv = Math.round(ls.reduce((s, o) => s + (o.r.best || 0), 0) / ls.length);
+    return `<div class="panel wc" style="--c:${w.col}"><header><h3>${w.name} · ${w.sub}</h3><span class="pct">${wv} %</span></header><div class="bar" style="margin:8px 0 6px"><i style="width:${wv}%"></i></div>
+    ${ls.map(({ l, r }, i) => `<div class="lrow"><span>N${i + 1} · ${l.name}${unlocked(p, l.id) ? '' : ' <span class="chip">verrouillé</span>'}</span>${starsRow(r.stars || 0)}<div class="bar"><i style="width:${r.best || 0}%"></i></div><span class="v">${r.tries ? (r.best || 0) + ' %' : '—'}</span></div>`).join('')}</div>`; }).join('')}</div></div>`;
+  $('#pname').textContent = p.name; $('#pn').value = p.name;
+  $('#pn').onchange = () => { const v = $('#pn').value.trim(); if (v) { p.name = v; save(); $('#pname').textContent = v; topbar($('#tb-prof'), { back: true }); toast('Prénom mis à jour.'); } };
+  $('#pav').onclick = e => { const b = e.target.closest('[data-pav]'); if (!b) return; p.avatar = +b.dataset.pav; save(); openProfile(); };
+  $('#ptgo').onclick = () => { if (tryTeacher($('#ptc').value, true)) openProfile(); };
+  $('#swap').onclick = () => { DB.current = null; save(); openLogin(); };
+  $('#del').onclick = () => modal(`<h2>Supprimer ce Runner ?</h2><p>Le profil <b id="dn"></b> et toute sa progression seront effacés de cet appareil. Cette action est définitive.</p><div class="mfoot"><button class="btn ghost" data-a="close" data-focus>Annuler</button><button class="btn mg" id="delok">Supprimer définitivement</button></div>`, 'var(--mg)'),
+    setTimeout(() => { const dn = $('#dn'); if (dn) dn.textContent = p.name; const b = $('#delok'); if (b) b.onclick = () => { delete DB.profiles[p.id]; DB.current = null; save(); closeModal(); openLogin(); }; });
+}
+
+/* ======================== PLOT (canvas) ======================== */
+const COL = { c: '#2ef2ff', m: '#ff3ea5', g: '#9dff4a', o: '#ffb02e', v: '#a07bff', w: '#ffffff', r: '#ff4b4b', k: '#4dffb0' };
+class Plot {
+  constructor(host, fig) {
+    this.fig = fig; this.v = fig.view || V0; this.mode = null; this.placed = []; this.sel = new Set(); this.anim = {}; this.extra = []; this.hover = null; this.revealedBeacons = false;
+    host.innerHTML = '<canvas></canvas><div class="coord"></div>'; this.host = host; this.cv = host.querySelector('canvas'); this.tip = host.querySelector('.coord'); this.x = this.cv.getContext('2d');
+    this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host);
+    this.cv.addEventListener('pointermove', e => this.move(e)); this.cv.addEventListener('pointerleave', () => { this.hover = null; this.tip.style.display = 'none'; this.draw(); });
+    this.cv.addEventListener('click', e => this.click(e)); this.resize();
+  }
+  resize() {
+    const w = this.host.clientWidth; if (!w) return; const xr = this.v[1] - this.v[0], yr = this.v[3] - this.v[2];
+    const h = Math.round(Math.min(Math.max(w * yr / xr, 260), 520)); this.host.style.height = h + 'px';
+    const r = Math.min(devicePixelRatio || 1, 2); this.cv.width = w * r; this.cv.height = h * r; this.W = w; this.H = h; this.x.setTransform(r, 0, 0, r, 0, 0);
+    const pad = 18; this.s = Math.min((w - 2 * pad) / xr, (h - 2 * pad) / yr);
+    const cx = (this.v[0] + this.v[1]) / 2, cy = (this.v[2] + this.v[3]) / 2; this.ox = w / 2 - cx * this.s; this.oy = h / 2 + cy * this.s;
+    this.vx = [Math.ceil(-this.ox / this.s) , Math.floor((w - this.ox) / this.s)]; this.vy = [Math.ceil((this.oy - h) / this.s), Math.floor(this.oy / this.s)];
+    this.draw();
+  }
+  X(x) { return this.ox + x * this.s; } Y(y) { return this.oy - y * this.s; }
+  segOf(a, b, c) { /* intersection de ax+by+c=0 avec le cadre visible */
+    const x0 = (0 - this.ox) / this.s - 1, x1 = (this.W - this.ox) / this.s + 1, y0 = (this.oy - this.H) / this.s - 1, y1 = this.oy / this.s + 1, P = [];
+    if (Math.abs(b) > 1e-12) { for (const x of [x0, x1]) { const y = -(a * x + c) / b; if (y >= y0 - 1e-9 && y <= y1 + 1e-9) P.push([x, y]); } }
+    if (Math.abs(a) > 1e-12) { for (const y of [y0, y1]) { const x = -(b * y + c) / a; if (x >= x0 - 1e-9 && x <= x1 + 1e-9) P.push([x, y]); } }
+    if (P.length < 2) return null; P.sort((p, q) => p[0] - q[0] || p[1] - q[1]); return [P[0], P[P.length - 1]];
+  }
+  beam(id) { this.anim[id] = performance.now(); const go = () => { this.draw(); if (Object.values(this.anim).some(t => performance.now() - t < 900)) requestAnimationFrame(go); }; requestAnimationFrame(go); }
+  line(L, alpha = 1) {
+    const sg = this.segOf(L.a, L.b, L.c); if (!sg) return; const x = this.x; let [[ax, ay], [bx, by]] = sg;
+    const t0 = this.anim[L.id || L]; let k = 1; if (t0) { k = Math.min(1, (performance.now() - t0) / 800); k = 1 - Math.pow(1 - k, 3); }
+    const mx = (ax + bx) / 2, my = (ay + by) / 2; ax = mx + (ax - mx) * k; ay = my + (ay - my) * k; bx = mx + (bx - mx) * k; by = my + (by - my) * k;
+    const col = COL[L.col] || L.col || COL.c; x.save(); x.globalAlpha = alpha; x.lineCap = 'round';
+    x.strokeStyle = col; x.shadowColor = col; x.shadowBlur = 18; x.lineWidth = 5; x.globalAlpha = alpha * .45; x.beginPath(); x.moveTo(this.X(ax), this.Y(ay)); x.lineTo(this.X(bx), this.Y(by)); x.stroke();
+    x.globalAlpha = alpha; x.shadowBlur = 8; x.lineWidth = 2.4; x.stroke(); x.strokeStyle = '#fff'; x.shadowBlur = 0; x.lineWidth = .9; x.globalAlpha = alpha * .8; x.stroke();
+    if (L.lab && k === 1) { const tx = Math.max(this.X(ax), this.X(bx)) > this.W - 40 ? (this.X(ax) > this.X(bx) ? [ax, ay] : [bx, by]) : (this.Y(ay) < this.Y(by) ? [ax, ay] : [bx, by]);
+      const px = Math.min(Math.max(this.X(tx[0]), 26), this.W - 40), py = Math.min(Math.max(this.Y(tx[1]), 20), this.H - 12);
+      x.globalAlpha = 1; x.font = 'bold 15px "Atkinson Hyperlegible",sans-serif'; x.fillStyle = col; x.shadowColor = '#000'; x.shadowBlur = 4; x.fillText(L.lab.replace('_', ''), px + (px > this.W / 2 ? -34 : 8), py + (py < this.H / 2 ? 18 : -8)); }
+    x.restore();
+  }
+  dot(px, py, col, r = 5, lab) {
+    const x = this.x; x.save(); x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 14; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); x.fillStyle = '#fff'; x.shadowBlur = 0; x.beginPath(); x.arc(px, py, r * .45, 0, 7); x.fill();
+    if (lab) { x.font = 'bold 15px "Atkinson Hyperlegible",sans-serif'; x.fillStyle = '#fff'; x.shadowColor = '#000'; x.shadowBlur = 5; x.fillText(lab, px + 8, py - 9); } x.restore();
+  }
+  arrow(x0, y0, x1, y1, col) {
+    const x = this.x, a = Math.atan2(y1 - y0, x1 - x0); x.save(); x.strokeStyle = col; x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 10; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1 - 10 * Math.cos(a), y1 - 10 * Math.sin(a)); x.stroke();
+    x.beginPath(); x.moveTo(x1, y1); x.lineTo(x1 - 14 * Math.cos(a - .42), y1 - 14 * Math.sin(a - .42)); x.lineTo(x1 - 14 * Math.cos(a + .42), y1 - 14 * Math.sin(a + .42)); x.closePath(); x.fill(); x.restore();
+  }
+  draw() {
+    if (!this.W) return; const x = this.x, W = this.W, H = this.H, s = this.s;
+    const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, '#071433'); g.addColorStop(1, '#020512'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.lineWidth = 1;
+    for (let i = this.vx[0]; i <= this.vx[1]; i++) { x.strokeStyle = 'rgba(46,242,255,.13)'; x.beginPath(); x.moveTo(this.X(i) + .5, 0); x.lineTo(this.X(i) + .5, H); x.stroke(); }
+    for (let j = this.vy[0]; j <= this.vy[1]; j++) { x.strokeStyle = 'rgba(46,242,255,.13)'; x.beginPath(); x.moveTo(0, this.Y(j) + .5); x.lineTo(W, this.Y(j) + .5); x.stroke(); }
+    /* axes */
+    x.save(); x.strokeStyle = 'rgba(220,240,255,.85)'; x.fillStyle = 'rgba(220,240,255,.85)'; x.lineWidth = 1.6; x.shadowColor = '#2ef2ff'; x.shadowBlur = 6;
+    x.beginPath(); x.moveTo(0, this.Y(0)); x.lineTo(W - 2, this.Y(0)); x.moveTo(this.X(0), H); x.lineTo(this.X(0), 2); x.stroke();
+    x.beginPath(); x.moveTo(W - 2, this.Y(0)); x.lineTo(W - 12, this.Y(0) - 5); x.lineTo(W - 12, this.Y(0) + 5); x.fill(); x.beginPath(); x.moveTo(this.X(0), 2); x.lineTo(this.X(0) - 5, 12); x.lineTo(this.X(0) + 5, 12); x.fill();
+    x.shadowBlur = 0; x.font = '12px "Atkinson Hyperlegible",sans-serif'; x.fillStyle = 'rgba(200,220,245,.85)'; const step = s < 24 ? 2 : 1;
+    for (let i = this.vx[0]; i <= this.vx[1]; i++) { if (!i || i % step) continue; x.fillRect(this.X(i) - .5, this.Y(0) - 3, 1.5, 6); x.textAlign = 'center'; x.fillText(i, this.X(i), this.Y(0) + 16); }
+    for (let j = this.vy[0]; j <= this.vy[1]; j++) { if (!j || j % step) continue; x.fillRect(this.X(0) - 3, this.Y(j) - .5, 6, 1.5); x.textAlign = 'right'; x.fillText(j, this.X(0) - 7, this.Y(j) + 4); }
+    x.textAlign = 'right'; x.fillText('O', this.X(0) - 6, this.Y(0) + 15); x.font = 'italic bold 14px serif'; x.fillText('x', W - 6, this.Y(0) - 9); x.textAlign = 'left'; x.fillText('y', this.X(0) + 9, 14); x.restore(); x.textAlign = 'left';
+    const f = this.fig;
+    (f.segs || []).forEach(([p, q]) => { x.save(); x.strokeStyle = 'rgba(46,242,255,.55)'; x.setLineDash([6, 5]); x.lineWidth = 1.6; x.beginPath(); x.moveTo(this.X(p[0]), this.Y(p[1])); x.lineTo(this.X(q[0]), this.Y(q[1])); x.stroke(); x.restore(); });
+    (f.lines || []).forEach(L => { if (!L.hidden) this.line(L); });
+    this.extra.forEach(L => this.line(L, L.alpha || 1));
+    (f.vecs || []).forEach(V => this.arrow(this.X(V.x), this.Y(V.y), this.X(V.x + V.dx), this.Y(V.y + V.dy), COL[V.col] || COL.o));
+    (f.pts || []).forEach(P => { if (!P.hidden) this.dot(this.X(P.x), this.Y(P.y), COL[P.col] || COL.w, P.id === 'K' ? 7 : 5, P.lab); });
+    (f.beacons || []).forEach(B => {
+      const px = this.X(B.x), py = this.Y(B.y), on = this.sel.has(B.id); x.save(); x.translate(px, py); x.rotate(Math.PI / 4);
+      const col = this.revealedBeacons ? (B.ok ? COL.k : COL.r) : (on ? COL.m : COL.o); x.shadowColor = col; x.shadowBlur = on ? 22 : 10; x.strokeStyle = col; x.lineWidth = 2.5; x.fillStyle = on ? col : 'rgba(4,8,22,.9)';
+      x.fillRect(-8, -8, 16, 16); x.strokeRect(-8, -8, 16, 16); x.restore(); if (on) { x.save(); x.strokeStyle = col; x.globalAlpha = .6; x.beginPath(); x.arc(px, py, 17, 0, 7); x.stroke(); x.restore(); }
+      x.save(); x.font = 'bold 16px "Atkinson Hyperlegible",sans-serif'; x.fillStyle = '#fff'; x.shadowColor = '#000'; x.shadowBlur = 5; x.fillText(B.lab, px + 12, py - 10); x.restore();
+    });
+    if (this.mode === 'draw') {
+      const [A, B] = this.placed; if (A && B) { if (this.vecMode) this.arrow(this.X(A[0]), this.Y(A[1]), this.X(B[0]), this.Y(B[1]), COL.o); else { x.save(); x.strokeStyle = 'rgba(255,255,255,.5)'; x.setLineDash([5, 5]); x.beginPath(); x.moveTo(this.X(A[0]), this.Y(A[1])); x.lineTo(this.X(B[0]), this.Y(B[1])); x.stroke(); x.restore(); } }
+      this.placed.forEach((P, i) => this.dot(this.X(P[0]), this.Y(P[1]), i && this.vecMode ? COL.o : COL.c, 6, i ? (this.vecMode ? '' : 'B') : 'A'));
+      if (this.hover) { const [hx, hy] = this.hover; x.save(); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.2; x.beginPath(); x.arc(this.X(hx), this.Y(hy), 10, 0, 7); x.moveTo(this.X(hx) - 16, this.Y(hy)); x.lineTo(this.X(hx) + 16, this.Y(hy)); x.moveTo(this.X(hx), this.Y(hy) - 16); x.lineTo(this.X(hx), this.Y(hy) + 16); x.stroke(); x.restore(); }
+    }
+  }
+  evPos(e) { const r = this.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  snap(px, py) { const gx = Math.round((px - this.ox) / this.s), gy = Math.round((this.oy - py) / this.s); if (gx < this.vx[0] || gx > this.vx[1] || gy < this.vy[0] || gy > this.vy[1]) return null; return [gx, gy]; }
+  move(e) {
+    if (this.mode !== 'draw') { if (this.mode === 'pick') this.cv.style.cursor = this.near(...this.evPos(e)) ? 'pointer' : 'default'; return; }
+    const [px, py] = this.evPos(e), q = this.snap(px, py); this.hover = q; this.cv.style.cursor = 'crosshair';
+    if (q) { this.tip.style.display = 'block'; this.tip.textContent = `(${q[0]} ; ${q[1]})`; this.tip.style.left = Math.min(this.X(q[0]) + 14, this.W - 80) + 'px'; this.tip.style.top = Math.max(this.Y(q[1]) - 34, 4) + 'px'; } else this.tip.style.display = 'none';
+    this.draw();
+  }
+  near(px, py) { let best = null, d = 22; (this.fig.beacons || []).forEach(B => { const dd = Math.hypot(this.X(B.x) - px, this.Y(B.y) - py); if (dd < d) { d = dd; best = B; } }); return best; }
+  click(e) {
+    const [px, py] = this.evPos(e);
+    if (this.mode === 'pick') { const B = this.near(px, py); if (B) { this.sel.has(B.id) ? this.sel.delete(B.id) : this.sel.add(B.id); SFX.click(); this.draw(); this.onChange && this.onChange(); } }
+    else if (this.mode === 'draw') { const q = this.snap(px, py); if (!q) return; if (this.placed.length >= 2) this.placed = []; if (this.placed.length === 1 && this.placed[0][0] === q[0] && this.placed[0][1] === q[1]) return; this.placed.push(q); SFX.click(); this.draw(); this.onChange && this.onChange(); }
+  }
+}
+
+/* ======================== MOTEUR DE NIVEAU ======================== */
+let G = null; /* état de la partie */
+function startLevel(id) {
+  const L = ALL_LEVELS.find(l => l.id === id), w = L.world, p = prof();
+  if (!unlocked(p, id)) return;
+  let qs; try { qs = L.gen(); } catch (e) { console.error(e); qs = L.gen(); }
+  G = { L, w, qs, qi: 0, si: 0, lives: 3, tries: 0, first: 0, total: qs.reduce((s, q) => s + q.steps.length, 0), qok: [], st: {}, plot: null, over: false };
+  show('scr-level'); document.querySelector('.game').style.setProperty('--c', w.col); $('#hud').style.setProperty('--c', w.col);
+  $('#vek').innerHTML = vektorSvg(); renderHud();
+  say(`<b>${w.name}</b>, niveau « ${L.name} ». Lis la méthode, puis on y va ! Tu as 3 cellules d'énergie.`, '', 'happy');
+  $('#qcard').innerHTML = '';
+  modal(`${methodHtml(w)}<div class="mbox"><b>Règles :</b> 1<sup>re</sup> erreur → VEKTOR te donne un indice. 2<sup>e</sup> erreur → tu perds une cellule d'énergie et la correction s'affiche. 0 cellule → éjection du secteur (tu peux recommencer).</div>
+   <div class="mfoot"><button class="btn ghost" data-a="hub">Retour à la carte</button><button class="btn pri" id="gobtn" data-focus>Commencer la mission</button></div>`, w.col);
+  $('#gobtn').onclick = () => { closeModal(); SFX.ok(); renderQuestion(); };
+}
+function renderHud() {
+  const L = G.L, i = lvIndex(L.id) - lvIndex(G.w.levels[0].id) + 1;
+  $('#hud').innerHTML = `<button class="ibtn" data-a="hub" aria-label="Quitter le niveau">${ICON.home}</button>
+   <div class="lvname">${L.name}<small>${G.w.name.toUpperCase()} · NIVEAU ${i}</small></div><div class="sp"></div>
+   <div class="pips" aria-label="Progression">${G.qs.map((q, k) => `<span class="pip ${k === G.qi ? 'cur' : G.qok[k] === true ? 'ok' : G.qok[k] === false ? 'ko' : ''}"></span>`).join('')}</div>
+   <div class="lives" aria-label="${G.lives} cellules d'énergie">${[0, 1, 2].map(k => `<span class="cell ${k < G.lives ? '' : 'dead'}"></span>`).join('')}</div>
+   <button class="ibtn ${DB.sound ? '' : 'off'}" data-a="snd" aria-label="Son">${ICON.snd}</button>`;
+}
+$('#helpbtn').onclick = () => { if (!G) return; modal(methodHtml(G.w) + `<div class="mfoot"><button class="btn" data-a="close" data-focus>Retour à la mission</button></div>`, G.w.col); };
+$('#vek').onclick = () => { if (G) say(pick(VK.tips), '', 'think'); };
+const val = (x) => typeof x === 'function' ? x(G.st) : x;
+function renderQuestion() {
+  const q = G.qs[G.qi]; G.si = 0; G.st = {}; G.tries = 0; G.qfail = false; renderHud();
+  $('#qcard').innerHTML = `<div class="qhead"><span class="chip">Mission ${G.qi + 1} / ${G.qs.length}</span><h2>${q.title}</h2></div><div class="ctx">${q.ctx}</div>
+   ${q.fig ? '<div class="fig" id="fig"></div>' : ''}<ul class="log" id="log"></ul><div id="stepbox"></div>`;
+  G.plot = q.fig ? new Plot($('#fig'), q.fig) : null;
+  renderStep();
+}
+function layoutIds(layout) { const ids = []; layout.forEach(it => { if (it.f) ids.push(it.f); if (it.vec) ids.push(...it.vec); }); return ids; }
+function layoutTex(layout, A) {
+  const v = id => (A[id] ? T(A[id]) : '\\square');
+  return layout.map(it => it.t != null ? it.t : it.f ? v(it.f) : (it.pre || '') + '\\begin{pmatrix}' + v(it.vec[0]) + '\\\\ ' + v(it.vec[1]) + '\\end{pmatrix}').join('\\,').replace(/\\Big/g, '');
+}
+function renderStep() {
+  const q = G.qs[G.qi], s = q.steps[G.si], box = $('#stepbox'); G.tries = 0;
+  const label = q.steps.length > 1 ? `<span class="chip" style="margin-bottom:8px">Étape ${G.si + 1} / ${q.steps.length}</span>` : '';
+  let inner = '';
+  if (s.type === 'fields') {
+    inner = `<div class="fields">${s.layout.map(it => it.t != null ? `<span>${M(it.t)}</span>` : it.f ? `<input class="fld" data-f="${it.f}" inputmode="text" autocomplete="off" aria-label="${it.f}">` :
+      `<span class="vecw">${it.pre ? `<span>${M(it.pre)}</span>` : ''}<span class="par"><span class="pl"></span><span class="col"><input class="fld" data-f="${it.vec[0]}" autocomplete="off" aria-label="abscisse"><input class="fld" data-f="${it.vec[1]}" autocomplete="off" aria-label="ordonnée"></span><span class="pr"></span></span></span>`).join('')}</div>
+      <div class="kp" aria-label="Clavier">${['-', '/', ','].map(k => `<button type="button" data-k="${k}">${k === '-' ? '−' : k}</button>`).join('')}<button type="button" data-k="clr">Effacer</button></div>
+      <div class="prev" id="prev"></div><div class="sact"><button class="btn pri" id="valid">Valider</button></div>`;
+  } else if (s.type === 'qcm') {
+    inner = `<div class="opts">${s.options.map((o, i) => `<button class="opt" data-o="${i}">${o.h}</button>`).join('')}</div>`;
+  } else if (s.type === 'multi') {
+    inner = `<div class="opts">${s.options.map((o, i) => `<button class="opt" data-o="${i}" aria-pressed="false">${o.h}</button>`).join('')}</div><div class="sact"><button class="btn pri" id="valid">Valider la sélection</button></div>`;
+  } else if (s.type === 'pick') {
+    inner = `<div class="opts" id="bcn">${q.fig.beacons.map(b => `<button class="opt" data-b="${b.id}">Balise ${M(ptT(b.lab, b.x, b.y))}</button>`).join('')}</div><div class="sact"><button class="btn pri" id="valid">Valider le scan</button></div>`;
+  } else if (s.type === 'draw') {
+    inner = `<div class="row"><button class="btn sm" data-mode="pts" aria-pressed="true">Mode deux points</button><button class="btn ghost sm" data-mode="vec" aria-pressed="false">Mode point + vecteur</button></div>
+      <div class="prev" id="prev">Clique sur un nœud de la grille pour placer le premier point.</div><div class="sact"><button class="btn ghost" id="clr">Effacer les points</button><button class="btn pri" id="valid" disabled>Allumer le laser</button></div>`;
+  }
+  box.innerHTML = `<div class="step" id="step">${label}<div class="sq">${val(s.q)}</div>${inner}<div id="fb"></div></div>`;
+  wireStep(s);
+}
+function readFields(s) {
+  const A = {}, bad = []; document.querySelectorAll('#step .fld').forEach(i => { const v = F.parse(i.value); A[i.dataset.f] = v; i.classList.toggle('bad', v === null && i.value.trim() !== ''); if (v === null) bad.push(i); });
+  return { A, bad };
+}
+let lastFld = null;
+function wireStep(s) {
+  const step = $('#step');
+  if (s.type === 'fields') {
+    const flds = [...step.querySelectorAll('.fld')]; flds[0].focus(); lastFld = flds[0];
+    const upd = () => { const { A, bad } = readFields(s); let t = ''; if (!bad.length && s.preview) t = s.preview(A, G.st); else t = layoutTex(s.layout, A); $('#prev').innerHTML = 'Aperçu : ' + M(t); };
+    flds.forEach((f, i) => { f.addEventListener('focus', () => lastFld = f); f.addEventListener('input', upd); f.addEventListener('keydown', e => { if (e.key === 'Enter') { if (i < flds.length - 1 && !flds[i + 1].value) flds[i + 1].focus(); else $('#valid').click(); } }); });
+    step.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const f = lastFld || flds[0]; if (b.dataset.k === 'clr') { flds.forEach(x => x.value = ''); flds[0].focus(); } else { const p = f.selectionStart ?? f.value.length; f.value = f.value.slice(0, p) + b.dataset.k + f.value.slice(f.selectionEnd ?? p); f.focus(); f.setSelectionRange(p + 1, p + 1); } upd(); });
+    upd();
+    $('#valid').onclick = () => { const { A, bad } = readFields(s); if (bad.length) { toast('Remplis chaque case avec un nombre : entier (-2), décimal (0,5) ou fraction (3/4).'); bad[0].focus(); return; } judge(s, A); };
+  } else if (s.type === 'qcm') {
+    step.querySelectorAll('.opt').forEach(b => b.onclick = () => { const o = s.options[+b.dataset.o]; G.lastOpt = b; judge(s, o); });
+  } else if (s.type === 'multi') {
+    step.querySelectorAll('.opt').forEach(b => b.onclick = () => { b.classList.toggle('sel'); b.setAttribute('aria-pressed', b.classList.contains('sel')); SFX.click(); });
+    $('#valid').onclick = () => { const sel = [...step.querySelectorAll('.opt')].map(b => b.classList.contains('sel')); if (!sel.some(Boolean)) { toast('Sélectionne au moins un vecteur.'); return; } judge(s, sel); };
+  } else if (s.type === 'pick') {
+    const P = G.plot; P.mode = 'pick'; P.sel = new Set(); P.revealedBeacons = false;
+    const sync = () => step.querySelectorAll('[data-b]').forEach(b => b.classList.toggle('sel', P.sel.has(b.dataset.b)));
+    P.onChange = sync; step.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const id = b.dataset.b; P.sel.has(id) ? P.sel.delete(id) : P.sel.add(id); SFX.click(); sync(); P.draw(); });
+    $('#valid').onclick = () => judge(s, new Set(P.sel)); P.draw();
+  } else if (s.type === 'draw') {
+    const P = G.plot; P.mode = 'draw'; P.placed = []; P.vecMode = false; P.extra = [];
+    const info = () => { const [A, B] = P.placed; $('#prev').innerHTML = !A ? 'Clique sur un nœud de la grille pour placer le premier point.' : !B ? `Point ${M(ptT('A', A[0], A[1]))} placé. ${P.vecMode ? 'Clique maintenant sur la <b>pointe du vecteur</b>.' : 'Place le deuxième point.'}` : (P.vecMode ? `Point ${M(ptT('A', A[0], A[1]))} et vecteur ${M(vecT('\\vec{u}', B[0] - A[0], B[1] - A[1]))}` : `Points ${M(ptT('A', A[0], A[1]))} et ${M(ptT('B', B[0], B[1]))}`); $('#valid').disabled = P.placed.length < 2; };
+    P.onChange = info; info(); P.draw();
+    step.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { P.vecMode = b.dataset.mode === 'vec'; step.querySelectorAll('[data-mode]').forEach(x => { const on = x === b; x.classList.toggle('ghost', !on); x.setAttribute('aria-pressed', on); }); P.draw(); info(); });
+    $('#clr').onclick = () => { P.placed = []; P.draw(); info(); };
+    $('#valid').onclick = () => judge(s, P.placed.slice());
+  }
+}
+function evaluate(s, ans) {
+  if (s.type === 'fields') return s.check(ans, G.st);
+  if (s.type === 'qcm') return ans.ok;
+  if (s.type === 'multi') return s.options.every((o, i) => !!o.ok === ans[i]);
+  if (s.type === 'pick') { const want = G.qs[G.qi].fig.beacons.filter(b => b.ok).map(b => b.id); return want.length === ans.size && want.every(id => ans.has(id)); }
+  if (s.type === 'draw') { const [a, b, c] = s.line, [A, B] = ans; return !!(A && B && !(A[0] === B[0] && A[1] === B[1]) && onLine(a, b, c, A[0], A[1]) && onLine(a, b, c, B[0], B[1])); }
+}
+function answerTex(s, ans) {
+  if (s.type === 'fields') return s.show ? s.show(ans, G.st) : layoutTex(s.layout, ans);
+  if (s.type === 'qcm') return null;
+  if (s.type === 'draw') return ptT('A', ans[0][0], ans[0][1]) + '\\quad ' + ptT('B', ans[1][0], ans[1][1]);
+  if (s.type === 'pick') { const l = [...ans].sort(); return l.length ? '\\text{Balises activées : }' + l.join(',\\ ') : '\\text{aucune}'; }
+  return null;
+}
+function answerHtml(s, ans) {
+  if (s.type === 'qcm') return ans.h; if (s.type === 'multi') return s.options.filter((o, i) => ans[i]).map(o => o.h).join(' ; ');
+  const t = answerTex(s, ans); return t ? M(t) : '';
+}
+function judge(s, ans) {
+  if (G.over || G.busy) return;
+  let r = evaluate(s, ans); const bonus = r && r.bonus; r = !!(r && (r === true || r.ok));
+  const step = $('#step');
+  if (r) {
+    SFX.ok(); if (G.tries === 0) G.first++;
+    say(pick(VK.ok) + (bonus ? `<br><b style="color:var(--lm)">${bonus}</b>` : ''), 'good', 'happy');
+    finishStep(s, ans, true);
+    return;
+  }
+  if (G.tries === 0) {
+    G.tries = 1; SFX.bad(); step.classList.remove('shake'); void step.offsetWidth; step.classList.add('shake');
+    if (s.type === 'qcm' && G.lastOpt) G.lastOpt.classList.add('no');
+    if (s.type === 'draw') { G.plot.placed = []; G.plot.draw(); G.plot.onChange(); }
+    const h = val(s.hint); say(`${pick(VK.hint)}<br>${h}`, 'warn', 'think');
+    $('#fb').innerHTML = `<div class="hintbox"><b>Indice de VEKTOR :</b> ${h}</div>`;
+    return;
+  }
+  /* deuxième erreur : une vie en moins + correction */
+  G.lives--; G.qfail = true; SFX.life(); renderHud(); const cells = document.querySelectorAll('.cell'); if (cells[G.lives]) cells[G.lives].classList.add('boom');
+  say(G.lives > 0 ? pick(VK.life) : 'Système en surchauffe… plus aucune cellule ! Lis la correction, puis on sera éjectés du secteur.', 'bad', 'sad');
+  if (s.type === 'draw') { G.plot.mode = null; G.plot.extra = [{ id: 'sol', a: s.line[0], b: s.line[1], c: s.line[2], col: 'r' }]; G.plot.beam('sol'); }
+  if (s.type === 'pick') { G.plot.revealedBeacons = true; G.plot.mode = null; revealLines(s); }
+  if (s.type === 'qcm' || s.type === 'multi') step.querySelectorAll('.opt').forEach((b, i) => { if (s.options[i].ok) b.classList.add('good'); b.disabled = true; });
+  step.querySelectorAll('input,button:not(#cont)').forEach(el => el.disabled = true);
+  $('#fb').innerHTML = `<div class="solbox"><b>Correction :</b> ${val(s.sol)}</div><div class="sact"><button class="btn pri" id="cont">${G.lives > 0 ? 'J\'ai compris, on continue' : 'Continuer'}</button></div>`;
+  $('#cont').focus();
+  $('#cont').onclick = () => { if (G.lives <= 0) return ejected(); finishStep(s, ans, false); };
+}
+function revealLines(s) { (s.reveal || []).forEach(id => { const q = G.qs[G.qi]; const L = (q.fig.lines || []).find(l => l.id === id) || (q.fig.pts || []).find(l => l.id === id); if (L && L.hidden) { L.hidden = false; if (L.a !== undefined) G.plot.beam(id); else G.plot.draw(); } }); }
+function finishStep(s, ans, ok) {
+  const q = G.qs[G.qi];
+  if (ok && G.plot) { if (s.type === 'draw') { G.plot.mode = null; G.plot.extra = [{ id: 'win', a: s.line[0], b: s.line[1], c: s.line[2], col: 'g' }]; G.plot.beam('win'); G.plot.draw(); } if (s.type === 'pick') { G.plot.revealedBeacons = true; G.plot.mode = null; } revealLines(s); }
+  if (!ok && G.plot) revealLines(s);
+  const li = document.createElement('li'); if (!ok) li.className = 'ko';
+  li.innerHTML = `<span class="ic">${ok ? '✓' : '✗'}</span><div><div class="lq">${val(s.q)}</div><div class="la">${ok ? answerHtml(s, ans) : `<b style="color:#ff9a9a">Correction :</b> ${val(s.sol)}`}</div></div>`;
+  if (s.after) s.after(G.st);
+  $('#log').appendChild(li);
+  G.si++;
+  if (G.si < q.steps.length) { renderStep(); return; }
+  G.qok[G.qi] = !G.qfail; renderHud();
+  const last = G.qi === G.qs.length - 1;
+  $('#stepbox').innerHTML = `<div class="done"><b>${G.qfail ? 'Mission terminée avec une correction. Relis-la avant de continuer !' : 'Mission accomplie !'}</b><button class="btn pri" id="nextq">${last ? 'Terminer le niveau' : 'Mission suivante →'}</button></div>`;
+  $('#nextq').focus(); $('#nextq').onclick = () => { if (last) return levelDone(); G.qi++; renderQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+}
+function store(done) {
+  const p = prof(); p.lv = p.lv || {}; const r = p.lv[G.L.id] = p.lv[G.L.id] || { done: false, stars: 0, best: 0, tries: 0 };
+  r.tries++; r.last = Date.now(); if (done) { r.done = true; r.stars = Math.max(r.stars, G.lives); r.best = Math.max(r.best, Math.round(100 * G.first / G.total)); } save(); return r;
+}
+function levelDone() {
+  G.over = true; const r = store(true), mastery = Math.round(100 * G.first / G.total); SFX.win();
+  const idx = lvIndex(G.L.id), next = ALL_LEVELS[idx + 1];
+  const msg = G.lives === 3 ? 'Sans perdre une seule cellule. Légendaire !' : G.lives === 2 ? 'Très solide ! Vise les 3 étoiles en rejouant.' : 'Secteur sécurisé de justesse. Relis la méthode et rejoue pour progresser.';
+  say(`Niveau réparé ! ${msg}`, 'good', 'happy');
+  modal(`<div class="res"><div class="kick">NIVEAU RÉPARÉ</div><h2>${G.L.name}</h2><div class="bigstars">${[0, 1, 2].map(i => starSvg(i < G.lives).replace('<svg', `<svg style="animation-delay:${i * .18}s"`)).join('')}</div>
+   <p>${msg}</p><div class="resk"><span class="chip">Maîtrise : <b style="color:var(--w)">&nbsp;${mastery} %</b></span><span class="chip">Meilleur score : <b style="color:var(--w)">&nbsp;${r.best} %</b></span></div>
+   <div class="mfoot" style="justify-content:center"><button class="btn ghost" data-a="hub">Carte du Grid</button><button class="btn" id="again">Rejouer</button>${next ? `<button class="btn pri" id="nextl" data-focus>Niveau suivant →</button>` : ''}</div></div>`, G.w.col);
+  $('#again').onclick = () => { closeModal(); startLevel(G.L.id); };
+  if (next) $('#nextl').onclick = () => { closeModal(); startLevel(next.id); };
+}
+function ejected() {
+  G.over = true; store(false); SFX.lose();
+  modal(`<div class="res"><div class="kick">ALERTE SYSTÈME</div><h2 style="--c:var(--rd);color:var(--rd)">Éjecté du secteur !</h2><div style="width:120px;margin:10px auto">${vektorSvg().replace('class="vsvg"', 'class="vsvg" data-mood="sad"')}</div>
+   <p>Tes cellules d'énergie sont vides. Pas grave : relis la méthode, puis retente ta chance. Les questions seront différentes.</p>
+   <div class="mfoot" style="justify-content:center"><button class="btn ghost" data-a="hub">Carte du Grid</button><button class="btn" id="meth">Revoir la méthode</button><button class="btn pri" id="retry" data-focus>Recommencer</button></div></div>`, 'var(--rd)');
+  $('#retry').onclick = () => { closeModal(); startLevel(G.L.id); };
+  $('#meth').onclick = () => { modal(methodHtml(G.w) + `<div class="mfoot"><button class="btn ghost" data-a="hub">Carte du Grid</button><button class="btn pri" id="retry2" data-focus>Recommencer le niveau</button></div>`, G.w.col); $('#retry2').onclick = () => { closeModal(); startLevel(G.L.id); }; };
+}
+
+/* ---------- démarrage ---------- */
+applyPrefs();
+if (DB.current && DB.profiles[DB.current]) openHub(); else openLogin();
+
+}
+</script>
+</body>
+</html>

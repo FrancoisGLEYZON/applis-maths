@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Better Call Math – Loto de Noël</title>
+<style>
+  :root{
+    --bg:#1b1410; --wood:#3a2418; --wood2:#5a3722; --gold:#f5c542; --gold2:#c98d12;
+    --cream:#f6ead2; --red:#c8202f; --green:#1f7a4a; --board:#0e0b09; --dim:#4a3a2c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(ellipse at 30% 20%,#3b261a 0%,var(--bg) 65%);
+    color:var(--cream);font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;overflow:hidden;
+  }
+  /* ---------- guirlande ---------- */
+  .garland{position:fixed;left:0;right:0;top:0;height:60px;z-index:5;pointer-events:none}
+  .garland svg{width:100%;height:60px}
+  .bulb{animation:twinkle 1.6s infinite alternate}
+  @keyframes twinkle{0%{opacity:.35;filter:none}100%{opacity:1;filter:drop-shadow(0 0 6px currentColor)}}
+  /* ---------- neige ---------- */
+  .flake{position:fixed;top:-10px;color:#fff;opacity:.55;pointer-events:none;z-index:1;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+
+  .app{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr 1fr;gap:28px;height:100vh;padding:70px 32px 24px}
+  /* ---------- enseigne ---------- */
+  .sign{
+    position:relative;display:inline-block;padding:14px 34px 12px;border-radius:14px;
+    background:linear-gradient(#2a1a10,#160e08);border:4px solid var(--gold2);
+    box-shadow:0 0 0 4px #2a1a10,0 0 30px rgba(245,197,66,.25);
+  }
+  .sign .lights{position:absolute;inset:-4px;border-radius:14px;pointer-events:none}
+  .sign .lights i{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffe9a3;box-shadow:0 0 8px #ffd34d;animation:chase 1.2s infinite}
+  @keyframes chase{0%,100%{opacity:.25}50%{opacity:1}}
+  .sign h1{
+    font-family:"Rockwell","Georgia",serif;font-size:clamp(34px,4.6vw,66px);line-height:1;letter-spacing:1px;
+    color:var(--gold);text-shadow:0 3px 0 #7a4b07,0 0 18px rgba(245,197,66,.55);
+  }
+  .sign h1 span{color:#ff5466;text-shadow:0 3px 0 #6b0d16,0 0 18px rgba(255,84,102,.6);font-style:italic}
+  .sign small{display:block;text-align:center;font-size:clamp(12px,1.2vw,17px);letter-spacing:6px;color:var(--cream);opacity:.85;margin-top:6px}
+
+  .left{display:flex;flex-direction:column;align-items:center;gap:18px;min-height:0}
+  /* ---------- sphère de tirage ---------- */
+  .stage{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:26px;flex:1;min-height:0;width:100%;padding-bottom:44px}
+  .globe-wrap{position:relative;width:min(34vh,330px);aspect-ratio:1}
+  .globe{
+    position:absolute;inset:0;border-radius:50%;overflow:hidden;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,255,255,.05) 40%,rgba(255,255,255,.12) 100%);
+    border:3px solid rgba(255,255,255,.35);box-shadow:inset 0 -20px 40px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.5);
+  }
+  .globe .shine{position:absolute;left:16%;top:10%;width:30%;height:18%;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(4px);transform:rotate(-25deg)}
+  .mini{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;
+        box-shadow:inset -3px -4px 6px rgba(0,0,0,.35),inset 3px 3px 5px rgba(255,255,255,.4)}
+  .base{position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);width:62%;height:44px;border-radius:6px 6px 10px 10px;
+        background:linear-gradient(var(--wood2),var(--wood));border-top:3px solid var(--gold2)}
+  .chute{position:absolute;right:-26%;top:46%;width:36%;height:16px;border-radius:8px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.35);transform:rotate(18deg)}
+
+  .tray{position:relative;width:min(34vh,330px);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+  .bigball{
+    width:88%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
+    background:radial-gradient(circle at 32% 28%,#fff 0%,#ffe08a 22%,var(--gold) 45%,var(--gold2) 100%);
+    box-shadow:inset -14px -18px 30px rgba(0,0,0,.28),0 16px 40px rgba(0,0,0,.55),0 0 50px rgba(245,197,66,.35);
+    transform:scale(0);
+  }
+  .bigball .disc{width:58%;aspect-ratio:1;border-radius:50%;background:#fffdf6;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+  .bigball .num{font-family:"Rockwell","Georgia",serif;font-weight:bold;font-size:min(13vh,120px);color:#1b1410;line-height:1}
+  .bigball .col{position:absolute;bottom:7%;font-size:min(2vh,18px);font-weight:bold;color:#3a2200;letter-spacing:1px}
+  .bigball.show{animation:pop .75s cubic-bezier(.2,1.6,.4,1) forwards}
+  @keyframes pop{0%{transform:translate(-120%,-40%) scale(.15) rotate(-200deg)}100%{transform:translate(0,0) scale(1) rotate(0)}}
+  .tray .placeholder{position:absolute;color:var(--dim);font-size:20px;text-align:center}
+
+  /* ---------- boutons ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  button{
+    font:bold 18px "Trebuchet MS",Arial,sans-serif;border:none;border-radius:12px;padding:13px 22px;cursor:pointer;color:#fff;
+    box-shadow:0 5px 0 rgba(0,0,0,.45);transition:transform .08s, filter .15s;
+  }
+  button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+  button:disabled{filter:grayscale(1) brightness(.6);cursor:not-allowed}
+  .b-draw{background:linear-gradient(#e6b730,#b27c0c);color:#1b1410;font-size:22px;padding:15px 30px}
+  .b-bingo{background:linear-gradient(#e33445,#9c1220);font-size:22px;padding:15px 30px;letter-spacing:2px}
+  .b-new{background:linear-gradient(#2a9a5e,#166238)}
+  .b-small{background:#4a3a2c;font-size:14px;padding:9px 14px}
+  .hint{font-size:13px;opacity:.55}
+
+  .timer{width:min(60vh,520px);height:10px;border-radius:6px;background:#2b2018;overflow:hidden}
+  .timer div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold),var(--red))}
+
+  /* ---------- tableau ---------- */
+  .right{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .board{
+    background:var(--board);border:6px solid var(--wood2);border-radius:10px;padding:14px;
+    box-shadow:0 0 0 3px var(--gold2),0 12px 40px rgba(0,0,0,.6);
+  }
+  .board h2,.history h2{font-family:"Rockwell","Georgia",serif;color:var(--gold);font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between}
+  .row{display:grid;grid-template-columns:76px repeat(11,1fr);gap:5px;margin-bottom:6px;align-items:center}
+  .row .lab{font-size:13px;font-weight:bold;color:#fff;background:var(--red);border-radius:5px;text-align:center;padding:6px 0}
+  .cell{font-family:"Rockwell","Georgia",serif;font-size:clamp(14px,1.75vw,26px);text-align:center;color:#3c3128;padding:4px 0;border-radius:4px;transition:all .4s}
+  .cell.on{color:var(--gold);text-shadow:0 0 10px rgba(245,197,66,.9);font-weight:bold}
+  .cell.last{background:var(--gold);color:#1b1410;text-shadow:none;animation:blink 1s 4}
+  .cell.blank{visibility:hidden}
+  @keyframes blink{50%{background:#fff3c4}}
+  .history{background:rgba(0,0,0,.3);border-radius:10px;padding:12px 14px;flex:1;min-height:0;overflow:auto}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#1b1410;
+        background:radial-gradient(circle at 35% 30%,#fff,var(--gold) 55%,var(--gold2));font-size:16px}
+  .chip.recent{outline:3px solid #ff5466}
+  .stats{font-size:15px;opacity:.85}
+
+  /* ---------- BINGO ---------- */
+  .overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:22px;
+           background:radial-gradient(circle,rgba(40,10,10,.85),rgba(0,0,0,.93))}
+  .overlay.show{display:flex}
+  .bingo-word{display:flex;gap:10px}
+  .bingo-word span{
+    font-family:"Rockwell","Georgia",serif;font-size:clamp(60px,13vw,190px);font-weight:bold;color:var(--gold);
+    text-shadow:0 6px 0 #7a4b07,0 0 40px rgba(245,197,66,.8);display:inline-block;animation:jump .9s infinite;
+  }
+  .bingo-word span:nth-child(2){animation-delay:.1s;color:#ff5466;text-shadow:0 6px 0 #6b0d16,0 0 40px rgba(255,84,102,.8)}
+  .bingo-word span:nth-child(3){animation-delay:.2s}
+  .bingo-word span:nth-child(4){animation-delay:.3s;color:#5fe09a;text-shadow:0 6px 0 #0d4d29,0 0 40px rgba(95,224,154,.8)}
+  .bingo-word span:nth-child(5){animation-delay:.4s}
+  .bingo-word span:nth-child(6){animation-delay:.5s;color:#ff5466;text-shadow:0 6px 0 #6b0d16,0 0 40px rgba(255,84,102,.8)}
+  @keyframes jump{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-28px) rotate(3deg)}}
+  .overlay p{font-size:clamp(20px,2.6vw,34px);text-align:center}
+  .overlay .choco{font-size:90px;animation:spin 2.5s linear infinite}
+  @keyframes spin{to{transform:rotateY(360deg)}}
+  .overlay .ctrls{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .confetti{position:fixed;top:-30px;z-index:21;pointer-events:none;animation:drop linear forwards}
+  @keyframes drop{to{transform:translateY(112vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<div class="garland"><svg id="garland" preserveAspectRatio="none"></svg></div>
+
+<div class="app">
+  <section class="left">
+    <div class="sign" id="sign">
+      <div class="lights" id="lights"></div>
+      <h1>Better Call <span>Math</span></h1>
+      <small>★ LE LOTO DE NOËL ★</small>
+    </div>
+
+    <div class="stage">
+      <div class="globe-wrap">
+        <div class="globe" id="globe"><div class="shine"></div></div>
+        <div class="chute"></div>
+        <div class="base"></div>
+      </div>
+      <div class="tray">
+        <div class="placeholder" id="placeholder">Appuie sur<br><b>« Tirer une boule »</b></div>
+        <div class="bigball" id="bigball"><div class="disc"><div class="num" id="bignum">?</div></div><div class="col" id="bigcol"></div></div>
+      </div>
+    </div>
+
+    <div class="timer" title="Temps de recherche conseillé"><div id="timerbar"></div></div>
+
+    <div class="controls">
+      <button class="b-draw" id="btnDraw">🎱 Tirer une boule</button>
+      <button class="b-bingo" id="btnBingo">BINGO !</button>
+    </div>
+    <div class="controls">
+      <button class="b-new" id="btnNew">🎄 Nouvelle partie</button>
+      <button class="b-small" id="btnUndo">↶ Annuler le dernier tirage</button>
+      <button class="b-small" id="btnSound">🔊 Son</button>
+      <button class="b-small" id="btnFull">⛶ Plein écran</button>
+      <label class="b-small" style="border-radius:12px;padding:9px 14px;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:bold">
+        ⏱ <select id="selTimer" style="font-size:14px;border-radius:6px">
+          <option value="0">sans chrono</option><option value="30">30 s</option><option value="40" selected>40 s</option>
+          <option value="60">1 min</option><option value="90">1 min 30</option><option value="180">3 min</option>
+        </select></label>
+    </div>
+    <div class="hint">Raccourcis : <b>Espace</b> = tirer · <b>B</b> = bingo · <b>N</b> = nouvelle partie</div>
+  </section>
+
+  <section class="right">
+    <div class="board">
+      <h2><span>Numéros tirés</span><span class="stats" id="stats">0 / 50</span></h2>
+      <div id="rows"></div>
+    </div>
+    <div class="history">
+      <h2><span>Ordre des tirages</span></h2>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="ask" style="z-index:30">
+  <p id="askText" style="max-width:700px"></p>
+  <div class="ctrls">
+    <button class="b-new" id="askYes">Oui</button>
+    <button class="b-small" id="askNo" style="font-size:18px;padding:13px 24px">Non</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="bingo-word"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span><span>!</span></div>
+  <div class="choco">🍫</div>
+  <p>Bravo ! Un chocolat pour le gagnant&nbsp;!<br><span style="font-size:.6em;opacity:.8">Vérifie le numéro du carton et la ligne dans le corrigé.</span></p>
+  <div class="ctrls">
+    <button class="b-draw" id="btnContinue">▶ Continuer la partie</button>
+    <button class="b-small" id="btnFalse" style="font-size:18px;padding:13px 20px">✗ Faux bingo</button>
+    <button class="b-new" id="btnNew2">🎄 Nouvelle partie</button>
+  </div>
+</div>
+
+<script>
+const COLS=[[1,9],[10,19],[20,29],[30,39],[40,50]];
+const LABELS=["1 à 9","10 à 19","20 à 29","30 à 39","40 à 50"];
+const BALLCOLORS=["#f5c542","#e33445","#2a9a5e","#3b82c4","#f08a24","#ffffff","#b05cc9"];
+let drawn=[], busy=false, sound=true, timerHandle=null;
+
+/* ---------- sauvegarde (survit à un rafraîchissement) ---------- */
+function save(){try{localStorage.setItem("bcm_drawn",JSON.stringify(drawn))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("bcm_drawn")||"[]");if(Array.isArray(d))drawn=d.filter(n=>n>=1&&n<=50)}catch(e){}}
+
+/* ---------- son (synthétisé, pas de fichier) ---------- */
+let actx=null;
+function tone(f,t0,d,type="sine",v=.18){
+  if(!sound)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;
+    const s=actx.currentTime+t0;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);
+    o.connect(g).connect(actx.destination);o.start(s);o.stop(s+d+.05);
+  }catch(e){}
+}
+const rattle=()=>{for(let i=0;i<14;i++)tone(300+Math.random()*500,i*.1,.06,"square",.04)};
+const ding=()=>{tone(1046,0,.5);tone(1318,.12,.6);tone(1568,.24,.8)};
+const fanfare=()=>{[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i*.14,.35,"triangle",.2))};
+
+/* ---------- guirlande ---------- */
+function buildGarland(){
+  const svg=document.getElementById("garland"),W=window.innerWidth,H=60,n=Math.max(12,Math.round(W/55));
+  const colors=["#ff3b4e","#ffd34d","#3ddc84","#4aa8ff","#ff8a1f"];
+  let path=`M0,8 `,bulbs="";
+  const seg=W/n;
+  for(let i=0;i<n;i++){path+=`Q${seg*i+seg/2},40 ${seg*(i+1)},8 `}
+  for(let i=0;i<n;i++){
+    const x=seg*i+seg/2,y=24,c=colors[i%colors.length];
+    bulbs+=`<g class="bulb" style="color:${c};animation-delay:${(i%5)*.3}s">
+      <rect x="${x-3}" y="${y-2}" width="6" height="6" fill="#555"/>
+      <ellipse cx="${x}" cy="${y+12}" rx="7" ry="11" fill="${c}"/></g>`;
+  }
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=`<path d="${path}" stroke="#1e5c32" stroke-width="4" fill="none"/>`+bulbs;
+}
+function buildSignLights(){
+  const L=document.getElementById("lights"),s=document.getElementById("sign");
+  L.innerHTML="";const w=s.offsetWidth,h=s.offsetHeight,step=26;let k=0;
+  const add=(x,y)=>{const i=document.createElement("i");i.style.left=(x-4)+"px";i.style.top=(y-4)+"px";i.style.animationDelay=((k++%3)*.4)+"s";L.appendChild(i)};
+  for(let x=10;x<w-5;x+=step){add(x,0);add(x,h)}
+  for(let y=step;y<h-5;y+=step){add(0,y);add(w,y)}
+}
+function snow(){
+  for(let i=0;i<28;i++){
+    const f=document.createElement("div");f.className="flake";f.textContent="❄";
+    f.style.left=Math.random()*100+"vw";f.style.fontSize=(8+Math.random()*14)+"px";
+    f.style.animationDuration=(9+Math.random()*12)+"s";f.style.animationDelay=(-Math.random()*20)+"s";
+    document.body.appendChild(f);
+  }
+}
+
+/* ---------- sphère ---------- */
+const globe=document.getElementById("globe");let minis=[];
+function buildGlobe(){
+  minis.forEach(m=>m.el.remove());minis=[];
+  const left=50-drawn.length;const n=Math.min(left,26);
+  for(let i=0;i<n;i++){
+    const el=document.createElement("div");el.className="mini";
+    el.style.background=`radial-gradient(circle at 35% 30%,#fff,${BALLCOLORS[i%BALLCOLORS.length]} 55%)`;
+    const m={el,x:12+Math.random()*60,y:58+Math.random()*26,vx:0,vy:0};
+    el.style.left=m.x+"%";el.style.top=m.y+"%";globe.appendChild(el);minis.push(m);
+  }
+}
+function shake(ms){
+  return new Promise(res=>{
+    const t0=performance.now();
+    minis.forEach(m=>{m.vx=(Math.random()-.5)*6;m.vy=-2-Math.random()*5});
+    function step(t){
+      minis.forEach(m=>{
+        m.vy+=.35;m.x+=m.vx;m.y+=m.vy;
+        if(Math.random()<.08){m.vx+=(Math.random()-.5)*5;m.vy-=Math.random()*5}
+        const dx=m.x+6.5-50,dy=m.y+6.5-50,r=Math.hypot(dx,dy);
+        if(r>40){const k=40/r;m.x=50+dx*k-6.5;m.y=50+dy*k-6.5;m.vx=-m.vx*.8-dx*.05;m.vy=-m.vy*.8-dy*.05}
+        m.el.style.left=m.x+"%";m.el.style.top=m.y+"%";
+      });
+      if(t-t0<ms)requestAnimationFrame(step);else res();
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- tableau ---------- */
+function buildBoard(){
+  const R=document.getElementById("rows");R.innerHTML="";
+  COLS.forEach(([a,b],i)=>{
+    const row=document.createElement("div");row.className="row";
+    row.innerHTML=`<div class="lab">${LABELS[i]}</div>`;
+    for(let k=0;k<11;k++){
+      const v=a+k,c=document.createElement("div");c.className="cell";
+      if(v>b){c.classList.add("blank");c.textContent="0"}else{c.textContent=v;c.id="c"+v}
+      row.appendChild(c);
+    }
+    R.appendChild(row);
+  });
+}
+function render(){
+  document.querySelectorAll(".cell").forEach(c=>c.classList.remove("on","last"));
+  drawn.forEach((v,i)=>{const c=document.getElementById("c"+v);c.classList.add("on");if(i===drawn.length-1)c.classList.add("last")});
+  document.getElementById("stats").textContent=`${drawn.length} / 50`;
+  const ch=document.getElementById("chips");ch.innerHTML="";
+  drawn.forEach((v,i)=>{const d=document.createElement("div");d.className="chip"+(i>=drawn.length-3?" recent":"");d.textContent=v;ch.appendChild(d)});
+  ch.parentElement.scrollTop=1e6;
+  document.getElementById("btnDraw").disabled=busy||drawn.length>=50;
+  document.getElementById("btnUndo").disabled=busy||!drawn.length;
+}
+function colLabel(v){return LABELS[COLS.findIndex(([a,b])=>v>=a&&v<=b)]}
+function showBig(v,animate){
+  const b=document.getElementById("bigball");
+  document.getElementById("placeholder").style.display=v?"none":"block";
+  if(!v){b.classList.remove("show");b.style.transform="scale(0)";return}
+  document.getElementById("bignum").textContent=v;
+  document.getElementById("bigcol").textContent=colLabel(v);
+  b.classList.remove("show");b.style.transform="";
+  if(animate){void b.offsetWidth;b.classList.add("show")}else{b.style.transform="scale(1)"}
+}
+
+/* ---------- chrono ---------- */
+function startTimer(){
+  clearInterval(timerHandle);const bar=document.getElementById("timerbar");
+  const T=+document.getElementById("selTimer").value;bar.style.width="0";
+  if(!T)return;const t0=Date.now();
+  timerHandle=setInterval(()=>{
+    const p=Math.min(1,(Date.now()-t0)/(T*1000));bar.style.width=(p*100)+"%";
+    if(p>=1){clearInterval(timerHandle);tone(660,0,.25,"triangle",.12);tone(660,.3,.25,"triangle",.12)}
+  },200);
+}
+
+/* ---------- confirmation intégrée (pas de confirm() du navigateur) ---------- */
+let askCb=null;
+function ask(text,cb){askCb=cb;document.getElementById("askText").innerHTML=text;document.getElementById("ask").classList.add("show")}
+function askClose(ok){document.getElementById("ask").classList.remove("show");const cb=askCb;askCb=null;if(ok&&cb)cb()}
+document.getElementById("askYes").onclick=()=>askClose(true);
+document.getElementById("askNo").onclick=()=>askClose(false);
+
+/* ---------- actions ---------- */
+async function draw(){
+  if(busy||drawn.length>=50)return;
+  busy=true;render();clearInterval(timerHandle);document.getElementById("timerbar").style.width="0";
+  showBig(null);rattle();
+  await shake(1800);
+  const left=[];for(let v=1;v<=50;v++)if(!drawn.includes(v))left.push(v);
+  const v=left[Math.floor(Math.random()*left.length)];
+  drawn.push(v);save();
+  showBig(v,true);ding();buildGlobe();
+  busy=false;render();startTimer();
+}
+function undo(){
+  if(busy||!drawn.length)return;
+  ask(`Annuler le tirage du <b>${drawn[drawn.length-1]}</b> ?`,()=>{
+    drawn.pop();save();buildGlobe();showBig(drawn[drawn.length-1]||null,false);render();
+  });
+}
+function newGame(askFirst=true){
+  if(askFirst&&drawn.length){ask("Lancer une <b>nouvelle partie</b> ?<br><span style='font-size:.7em;opacity:.8'>Tous les numéros tirés seront effacés.</span>",()=>newGame(false));return}
+  drawn=[];save();clearInterval(timerHandle);document.getElementById("timerbar").style.width="0";
+  closeOverlay();buildGlobe();showBig(null);render();
+}
+function confetti(){
+  const items=["🍫","🎄","⭐","❄","🎁","🍬"],colors=["#f5c542","#ff5466","#5fe09a","#4aa8ff","#fff"];
+  for(let i=0;i<120;i++){
+    const c=document.createElement("div");c.className="confetti";
+    if(i%3===0){c.textContent=items[i%items.length];c.style.fontSize=(22+Math.random()*26)+"px"}
+    else{c.style.width="10px";c.style.height="16px";c.style.background=colors[i%colors.length];c.style.borderRadius="2px"}
+    c.style.left=Math.random()*100+"vw";c.style.animationDuration=(2.5+Math.random()*3)+"s";c.style.animationDelay=(Math.random()*1.5)+"s";
+    document.body.appendChild(c);setTimeout(()=>c.remove(),7500);
+  }
+}
+function bingo(){
+  if(busy)return;clearInterval(timerHandle);
+  document.getElementById("overlay").classList.add("show");fanfare();confetti();
+}
+function closeOverlay(){document.getElementById("overlay").classList.remove("show")}
+
+document.getElementById("btnDraw").onclick=draw;
+document.getElementById("btnBingo").onclick=bingo;
+document.getElementById("btnNew").onclick=()=>newGame(true);
+document.getElementById("btnNew2").onclick=()=>newGame(false);
+document.getElementById("btnContinue").onclick=closeOverlay;
+document.getElementById("btnFalse").onclick=closeOverlay;
+document.getElementById("btnUndo").onclick=undo;
+document.getElementById("btnSound").onclick=e=>{sound=!sound;e.target.textContent=sound?"🔊 Son":"🔇 Muet"};
+document.getElementById("btnFull").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="SELECT")return;
+  if(document.getElementById("ask").classList.contains("show")){
+    if(e.key==="Enter"||e.key==="o"||e.key==="O"){e.preventDefault();askClose(true)}
+    else if(e.key==="Escape"||e.code==="Space"){e.preventDefault();askClose(false)}
+    return;
+  }
+  const ov=document.getElementById("overlay").classList.contains("show");
+  if(e.code==="Space"){e.preventDefault();ov?closeOverlay():draw()}
+  else if(e.key==="b"||e.key==="B")bingo();
+  else if(e.key==="n"||e.key==="N")newGame(true);
+  else if(e.key==="Escape")closeOverlay();
+});
+window.addEventListener("resize",()=>{buildGarland();buildSignLights()});
+
+load();buildGarland();snow();buildBoard();buildGlobe();render();
+showBig(drawn[drawn.length-1]||null,false);
+requestAnimationFrame(buildSignLights);
+</script>
+</body>
+</html>

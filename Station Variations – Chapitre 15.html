@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station Variations – Chapitre 15</title>
+<meta name="claude:search" content="Jeu de révision de mathématiques pour la seconde sur les variations de fonctions, dans une station de ski en pixel art rétro qui gagne en détails à chaque monde. L'élève crée son skieur ou sa skieuse, part du chalet et joue cinq mondes : sens de variation, tableau de variations, extremums, taux d'accroissement des fonctions affines, fonctions de référence. Un Saint-Bernard donne les méthodes, trois vies par niveau, profil avec barres de progression par compétence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light;--ink:#14213d;--night:#16233f;--snow:#f4f8fc;--red:#e63946;--gold:#ffb703;--ok:#1f8a70;--muted:#56637d;--card:#fff;--px:'Press Start 2P',monospace;--tx:'Atkinson Hyperlegible',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--night);color:var(--ink);font:17px/1.55 var(--tx);overflow-x:clip;min-height:100vh}
+body.big{font-size:20px;line-height:1.7;letter-spacing:.02em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.px{font-family:var(--px);line-height:1.6}
+.screen{display:none;min-height:100vh}
+.screen.on{display:block}
+.btn{font-family:var(--px);font-size:12px;line-height:1.4;min-height:46px;padding:12px 18px;border:0;background:var(--red);color:#fff;box-shadow:inset -4px -4px 0 rgba(0,0,0,.28),inset 4px 4px 0 rgba(255,255,255,.25),0 4px 0 #0b1226;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:inset -4px -4px 0 rgba(0,0,0,.28),0 1px 0 #0b1226}
+.btn.alt{background:#2b4c7e}.btn.ghost{background:#fff;color:var(--ink)}.btn.okb{background:var(--ok)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.muted{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ ÉCRAN DE DÉPART ============ -->
+<style>
+#start{background:linear-gradient(#2a4f8f,#8ec5ea 55%,#eaf6ff);position:relative;overflow:hidden}
+#start .hero{max-width:1100px;margin:0 auto;padding:28px 16px 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;position:relative;z-index:2}
+#start h1{font-family:var(--px);color:#fff;font-size:clamp(22px,4vw,40px);line-height:1.25;margin:0 0 10px;text-shadow:4px 4px 0 #14213d}
+#start .sub{color:#fff;font-size:18px;margin:0 0 18px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.panel{background:#fff;border:4px solid var(--ink);box-shadow:8px 8px 0 rgba(20,33,61,.45);padding:18px}
+.panel h2{font-family:var(--px);font-size:14px;margin:0 0 14px}
+.plist{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.pchip{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);background:#eef5fb;padding:6px 12px 6px 6px;min-height:48px;font-weight:700}
+.pchip:hover{background:#ffe9a8}
+.form-row{margin:10px 0}
+.form-row label{display:block;font-weight:700;margin-bottom:6px}
+.tin{width:100%;font-size:17px;padding:10px 12px;border:3px solid var(--ink);background:#fff}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{border:3px solid var(--ink);background:#fff;padding:8px 14px;min-height:44px;font-weight:700}
+.choice.on{background:var(--gold)}
+.sw{width:44px;height:44px;border:3px solid var(--ink)}
+.sw.on{outline:4px solid var(--gold);outline-offset:2px}
+.prev{display:flex;align-items:center;gap:16px}
+#start .mtn{position:absolute;inset:auto 0 0 0;z-index:1;width:100%;height:auto;display:block}
+@media(max-width:820px){#start .hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="start" class="screen on">
+  <div class="hero">
+    <div>
+      <h1>STATION<br>VARIATIONS</h1>
+      <p class="sub">Chapitre 15 · Variations de fonctions · Seconde<br>Cinq mondes autour du chalet, un Saint-Bernard plein de méthodes, trois vies par niveau.</p>
+      <div id="startArt"></div>
+    </div>
+    <div class="panel">
+      <div id="who"></div>
+      <h2>Nouveau joueur</h2>
+      <form id="newp" autocomplete="off">
+        <div class="form-row"><label for="pname">Ton prénom (ou pseudo)</label><input class="tin" id="pname" maxlength="18" required></div>
+        <div class="form-row"><label>Ton personnage</label><div class="choices" id="cskin"></div></div>
+        <div class="form-row"><label>Couleur de peau</label><div class="choices" id="ctone"></div></div>
+        <div class="form-row"><label>Couleur de ta combinaison</label><div class="choices" id="ccol"></div></div>
+        <div class="prev"><div id="pprev"></div><button class="btn" type="submit">Entrer dans la station</button></div>
+      </form>
+    </div>
+  </div>
+  <svg class="mtn" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,220 0,120 120,40 220,110 330,20 470,130 600,50 720,120 850,30 1000,110 1000,220" fill="#c9daf0"/><polygon points="0,220 0,170 160,110 300,170 460,100 640,180 800,120 1000,170 1000,220" fill="#f7fbff"/></svg>
+</section>
+
+<!-- ============ HUB / CHALET ============ -->
+<style>
+#hub{background:#16233f}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#0e1830;color:#fff}
+.bar .ttl{font-family:var(--px);font-size:13px}
+.bar .tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;background:#24365f;border:2px solid #4a6aa8;color:#fff;font-weight:700}
+.tbtn:hover{background:#2f4778}
+.hubwrap{position:relative;max-width:1240px;margin:0 auto}
+svg.hub{width:100%;height:auto;display:block}
+canvas.snowfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.spot{cursor:pointer}
+.spot .ring{transform-box:fill-box;transform-origin:center}
+.spot.next .ring{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.3}}
+.spot:hover .disc,.spot:focus .disc{stroke:#ffb703;stroke-width:6}
+#hav{transition:transform .9s ease}
+.hubinfo{max-width:1240px;margin:0 auto;padding:14px 16px 30px;color:#dfe8f7;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.hcard{background:#1f3159;border:2px solid #3b5590;padding:10px 12px;color:#dfe8f7;text-align:left}.hcard:hover{background:#2a4170}
+.hcard b{color:#fff}
+.hcard .mini-bar{height:10px;background:#0e1830;margin-top:6px}
+.hcard .mini-bar i{display:block;height:100%;background:var(--gold)}
+</style>
+<section id="hub" class="screen">
+  <div class="bar">
+    <div class="ttl">STATION VARIATIONS · CH.15</div>
+    <div class="tools">
+      <button class="tbtn" id="hubProfile"></button>
+      <button class="tbtn" data-act="sound" aria-label="Son">Son : oui</button>
+      <button class="tbtn" data-act="big">Lecture confortable</button>
+    </div>
+  </div>
+  <div class="hubwrap"><div id="hubArt"></div><canvas class="snowfx" id="snowfx"></canvas></div>
+  <div class="hubinfo" id="hubInfo"></div>
+</section>
+
+<!-- ============ PROFIL ============ -->
+<style>
+#profile{background:linear-gradient(#16233f,#24365f)}
+.pwrap{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+.phead{display:flex;flex-wrap:wrap;gap:20px;align-items:center;background:#fff;border:4px solid var(--ink);padding:16px;box-shadow:8px 8px 0 rgba(0,0,0,.35)}
+.phead h2{font-family:var(--px);font-size:16px;margin:0 0 8px}
+.wblock{background:#fff;border:4px solid var(--ink);margin-top:18px;padding:14px 16px}
+.wblock h3{margin:0 0 4px;font-size:19px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tag{font-family:var(--px);font-size:9px;padding:5px 8px;background:var(--ink);color:#fff}
+.tag.ok{background:var(--ok)}.tag.no{background:#8a94a8}
+.skrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 56px;gap:10px;align-items:center;margin:8px 0}
+.track{height:18px;background:#e6ecf5;border:2px solid var(--ink);position:relative}
+.track i{display:block;height:100%}
+.skrow .pc{font-weight:700;text-align:right}
+.advice{margin-top:8px;padding:8px 10px;background:#fff6db;border-left:6px solid var(--gold)}
+.teach{margin-top:18px;background:#fff;border:4px dashed #8a94a8;padding:12px 16px}
+@media(max-width:600px){.skrow{grid-template-columns:minmax(0,1fr) 56px}.skrow .track{grid-column:1/-1;order:3}}
+</style>
+<section id="profile" class="screen">
+  <div class="bar"><div class="ttl">PROFIL DU SKIEUR</div><div class="tools"><button class="tbtn" data-go="hub">Retour au chalet</button></div></div>
+  <div class="pwrap" id="pwrap"></div>
+</section>
+
+<!-- ============ NIVEAU ============ -->
+<style>
+#level{background:var(--lvbg,#0f380f);padding-bottom:120px}
+.lbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--fr);color:var(--fi)}
+.lbar .wt{font-family:var(--hf);font-size:12px;line-height:1.5}
+.lbar .era{font-family:var(--px);font-size:8px;opacity:.85}
+.lbar .mid{display:flex;align-items:center;gap:14px;font-weight:700}
+.hearts{display:flex;gap:4px}
+.hearts svg{width:30px;height:26px}
+.hearts .lost{opacity:.25;filter:grayscale(1)}
+.lbtn{min-height:44px;padding:4px 12px;border:2px solid currentColor;background:transparent;color:var(--fi);font-weight:700}
+#scene{display:block;width:100%;height:auto;background:var(--sky)}
+#scene .sk{fill:var(--sky)}#scene .sn{fill:var(--sn)}#scene .tr{fill:var(--tree)}#scene .rk{fill:var(--rock)}#scene .ac{fill:var(--acc)}#scene .ln{stroke:var(--fr);fill:none}
+#sav{transition:transform .9s ease}
+#scene.hit{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.lwrap{max-width:1180px;margin:0 auto;padding:16px}
+.qcard{background:#fff;border:5px solid var(--fr);box-shadow:8px 8px 0 rgba(0,0,0,.3);padding:16px 18px}
+.qtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.chip{font-size:13px;font-weight:700;padding:3px 10px;border:2px solid var(--ink);background:#eef5fb}
+.chip.c{background:#ffe9a8}
+.prompt{font-size:1.06em;margin:6px 0 10px}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.qgrid.solo{grid-template-columns:minmax(0,1fr)}
+.fig{background:#f7fafc;border:2px solid #d6dee9;padding:8px;overflow-x:auto}
+.ans{display:flex;flex-direction:column;gap:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.fb{margin-top:12px;padding:10px 12px;font-weight:700;display:none}
+.fb.on{display:block}.fb.good{background:#d8f3e9;border-left:6px solid var(--ok)}.fb.bad{background:#fde2e4;border-left:6px solid var(--red)}.fb.info{background:#eef5fb;border-left:6px solid #2b4c7e}
+@media(max-width:860px){.qgrid{grid-template-columns:minmax(0,1fr)}}
+/* ères (Evoland) */
+.era1{--fr:#0f380f;--fi:#9bbc0f;--sky:#8bac0f;--sn:#9bbc0f;--tree:#0f380f;--rock:#306230;--acc:#0f380f;--lvbg:#0f380f;--hf:var(--px)}
+.era1 #sav{filter:grayscale(1) sepia(1) hue-rotate(40deg) saturate(2.2) brightness(.8)}
+.era2{--fr:#000;--fi:#fcfcfc;--sky:#3cbcfc;--sn:#fcfcfc;--tree:#00a800;--rock:#ac7c00;--acc:#f83800;--lvbg:#0000a8;--hf:var(--px)}
+.era3{--fr:#2e1a47;--fi:#ffe9a8;--sky:#7b6cc9;--sn:#ece8ff;--tree:#1f5e4a;--rock:#8c6a55;--acc:#ff6b6b;--lvbg:#1d1033;--hf:var(--px)}
+.era4{--fr:#0b3954;--fi:#fff;--sky:#f4a261;--sn:#fefae0;--tree:#2a9d8f;--rock:#6d597a;--acc:#e76f51;--lvbg:#087e8b;--hf:var(--tx)}
+.era4 .lbar .wt{font-size:18px;font-weight:700}
+.era5{--fr:#14213d;--fi:#fff;--sky:#bde0fe;--sn:#fff;--tree:#2d6a4f;--rock:#adb5bd;--acc:#e63946;--lvbg:#a9cff5;--hf:var(--tx)}
+.era5 .lbar .wt{font-size:19px;font-weight:700}
+.era5 .qcard{border-radius:18px;border-width:3px;box-shadow:0 18px 40px rgba(20,33,61,.25)}
+.era4 .qcard{border-radius:8px}
+</style>
+<section id="level" class="screen">
+  <div class="lbar">
+    <div><div class="wt" id="lvTitle"></div><div class="era" id="lvEra"></div></div>
+    <div class="mid"><div class="hearts" id="hearts"></div><span id="lvCount"></span></div>
+    <div class="tools" style="display:flex;gap:8px;flex-wrap:wrap" id="lvTools"></div>
+  </div>
+  <div id="sceneBox"></div>
+  <div class="lwrap"><div class="qcard" id="qcard"></div></div>
+</section>
+
+<!-- ============ WIDGETS / MATHS ============ -->
+<style>
+.qcm{display:grid;gap:10px}
+.qcm.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.qcm.c2{grid-template-columns:minmax(0,1fr)}}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border:3px solid var(--ink);background:#fff;font-size:1em;line-height:1.45}
+.opt:hover{background:#f1f6fc}.opt.sel{background:#ffe9a8;box-shadow:inset 0 0 0 3px var(--gold)}
+.opt[disabled]{cursor:default}
+.nfs{display:flex;flex-wrap:wrap;gap:12px 20px}
+.nf{display:flex;align-items:center;gap:8px;font-weight:700}
+.nf input,.ivi,.vt input{font-size:18px;width:110px;padding:8px 10px;border:3px solid var(--ink);text-align:center;background:#fff}
+.ivw{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.br{font-family:'Times New Roman',serif;font-size:34px;width:50px;height:56px;border:3px solid var(--ink);background:#fff9e6;line-height:1}
+.sc{font-size:26px;font-weight:700}
+.ivh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9em}
+.mini{min-height:40px;padding:4px 10px;border:2px solid var(--ink);background:#eef5fb}
+.vt{border-collapse:collapse;margin:6px auto;background:#fff;font-size:1em}
+.vt th{border:2px solid var(--ink);padding:6px 10px;background:#f3f6fa;font-weight:400}
+.vt td{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:4px 6px;text-align:center}
+.vt td:last-child{border-right:2px solid var(--ink)}
+.vt tr.fr td{height:96px}
+.vt td.t{vertical-align:top}.vt td.b{vertical-align:bottom}.vt td.m{vertical-align:middle}
+.vt td.ac{width:58px;padding:0;color:var(--ink)}
+.vt td.ac svg{display:block;margin:auto}
+.vt td.z{border-left:1px dashed #777;border-right:1px dashed #777}
+.vt .vb{display:flex;height:88px;justify-content:center;gap:2px}
+.vt .vb .dbl{width:6px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);height:100%}
+.vt .vb .t{align-self:flex-start}.vt .vb .b{align-self:flex-end}
+.vt.small{font-size:.85em}.vt.small tr.fr td{height:72px}.vt.small td.ac svg{width:40px;height:40px}
+.vt.edit input{width:70px}
+.vt.st td{min-width:46px}
+.arr{width:54px;height:54px;font-size:30px;border:3px solid var(--ink);background:#fff9e6;line-height:1}
+.ord{display:flex;flex-wrap:wrap;gap:10px;min-height:60px;padding:8px;border:3px dashed #8a94a8}
+.ord.slots{border-style:solid;border-color:var(--ink);background:#f7fafc}
+.ochip{min-height:52px;padding:6px 14px;border:3px solid var(--ink);background:#fff;font-size:1.05em}
+.ochip.used{visibility:hidden}
+svg.graph{width:100%;height:auto;max-width:560px;display:block;margin:auto;font-family:var(--tx)}
+svg.graph .gbg{fill:#fff}
+svg.graph .gg{stroke:#dbe3ee;stroke-width:1}
+svg.graph .ax{stroke:#14213d;stroke-width:1.6}
+svg.graph text{font-size:12px;fill:#14213d}
+svg.graph text.cn{paint-order:stroke;stroke:#fff;stroke-width:5px;font-size:15px}
+svg.graph .cv{fill:none;stroke:#c1121f;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+svg.graph .cv2{fill:none;stroke:#1d4e89;stroke-width:3}
+svg.graph .gsnow{fill:#e3f0fb}
+svg.graph .ghl{fill:#ffb703;opacity:.22}
+svg.graph .seg{fill:none;stroke:transparent;stroke-width:22;cursor:pointer}
+svg.graph .seg:hover{stroke:rgba(255,183,3,.35)}
+svg.graph .seg.on{stroke:rgba(31,138,112,.45)}
+.sol-g{max-width:380px}
+.math-note{font-size:.92em}
+</style>
+
+<!-- ============ BARRY & MODALES ============ -->
+<style>
+.barry{position:fixed;right:12px;bottom:12px;z-index:40;display:none;align-items:flex-end;gap:10px;flex-direction:row-reverse}
+.barry.on{display:flex}
+.bport{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:4px solid var(--ink);padding:6px;box-shadow:5px 5px 0 rgba(0,0,0,.35)}
+.bport .px{font-size:9px}
+.bubble{display:none;width:min(460px,calc(100vw - 120px));max-height:62vh;overflow:auto;background:#fff;border:4px solid var(--ink);padding:12px 14px;box-shadow:6px 6px 0 rgba(0,0,0,.35);position:relative}
+.bubble.on{display:block;animation:pop .25s}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.bubble h4{margin:0 0 6px;font-family:var(--px);font-size:11px;line-height:1.6;padding-right:40px}
+.bubble .x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:2px solid var(--ink);background:#fff;font-weight:700}
+.bubble.hint{border-color:#e07a00}.bubble.corr{border-color:var(--red)}
+.ov{position:fixed;inset:0;background:rgba(10,18,36,.72);z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
+.ov.on{display:flex}
+.modal{background:#fff;border:5px solid var(--ink);box-shadow:10px 10px 0 rgba(0,0,0,.4);max-width:820px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px}
+.modal h2{font-family:var(--px);font-size:16px;line-height:1.5;margin:0 0 6px}
+.modal h3{margin:16px 0 6px;font-size:18px;color:#1d4e89}
+.modal .story{background:#eef5fb;border-left:6px solid #2b4c7e;padding:8px 12px}
+.tip{background:#fff6db;border-left:6px solid var(--gold);padding:8px 12px}
+.mhead{display:flex;gap:14px;align-items:center}
+.mact{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:flex-end;position:sticky;bottom:-18px;background:#fff;padding:10px 0}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.refs>div{border:2px solid #d6dee9;padding:8px;overflow-x:auto}.refs .vt{font-size:.8em}
+.stars{font-size:34px;color:var(--gold);letter-spacing:6px;text-align:center}
+details.r13{margin-top:10px;border:2px solid #d6dee9;padding:6px 10px}
+details.r13 summary{font-weight:700;cursor:pointer;min-height:36px}
+</style>
+<div class="barry" id="barry">
+  <button class="bport" id="bportBtn" aria-label="Demander de l'aide à Barry"><span id="bportImg"></span><span class="px">AIDE</span></button>
+  <div class="bubble" id="bubble"><button class="x" id="bubX" aria-label="Fermer">×</button><h4 id="bubT"></h4><div id="bubB"></div></div>
+</div>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+/* =========================================================
+   OUTILS
+   ========================================================= */
+const L=String.raw;
+const $=s=>document.querySelector(s);
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fix=n=>String(+(+n).toFixed(4));
+const tn=n=>n===Infinity?'+\\infty':n===-Infinity?'-\\infty':fix(n).replace('.','{,}');
+const nf=n=>fix(n).replace('.',',').replace('-','−');
+const T=s=>'\\('+s+'\\)';
+const tx=n=>T(tn(n));
+const pn=n=>n<0?'('+tn(n)+')':tn(n);              // nombre entre parenthèses si négatif
+const iv=(a,b,lo='[',hi=']')=>`\\mathopen{${lo}}${tn(a)}\\,;\\,${tn(b)}\\mathclose{${hi}}`;
+const rel=(a,b)=>a<b?'\\lt ':a>b?'\\gt ':'=';
+const opp=r=>r==='\\lt '?'\\gt ':'\\lt ';
+function norm(s){return String(s).trim().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/,/g,'.')}
+function parseNum(s){s=norm(s);if(!s)return NaN;let m=s.match(/^([-+]?\d*\.?\d+)\/([-+]?\d*\.?\d+)$/);if(m)return +m[1]/+m[2];if(/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s))return +s;return NaN}
+function parseBound(s){const t=norm(s);if(/∞|inf/i.test(t))return t.includes('-')?-Infinity:Infinity;return parseNum(t)}
+const eqn=(a,b,tol=1e-6)=>a===b||(isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=tol);
+function km(el){try{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})}catch(e){}}
+
+/* ---------- sauvegarde ---------- */
+const KEY='ch15_station_v1';
+let DB={profiles:{},current:null,opts:{sound:true,big:false}};
+function load(){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);DB=Object.assign(DB,d);DB.opts=Object.assign({sound:true,big:false},d.opts||{})}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const P=()=>DB.profiles[DB.current];
+const CONFIG={progressive:true,teacherCode:'TSITSEL',N:8};
+
+/* ---------- sons chiptune ---------- */
+let AC=null;
+function beep(seq){if(!DB.opts.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;seq.forEach(([f,d,type])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9})}catch(e){}}
+const SFX={ok:()=>beep([[660,.09],[990,.16]]),bad:()=>beep([[220,.18,'sawtooth']]),hurt:()=>beep([[400,.1],[300,.1],[180,.25,'sawtooth']]),win:()=>beep([[523,.1],[659,.1],[784,.1],[1046,.3]]),click:()=>beep([[880,.04]])};
+
+/* =========================================================
+   SPRITES PIXEL
+   ========================================================= */
+const SPR={
+H:["....bbbb....","...bbbbbb...","...wwwwww...","...ssssss...","...skssks...","...ssssss...","....ssss....","..jjjjjjjj..",".jjjjjjjjjj.",".sjjjjjjjjs.","..jjjjjjjj..","..pppppppp..","..ppp..ppp..","..ppp..ppp..","..kkk..kkk..","kkkkkkkkkkkk"],
+F:["....bbbb....","...bbbbbb...","..hwwwwwwh..","..hssssssh..","..hskssksh..","..hssssssh..","..hhsssshh..","..hjjjjjjh..",".jjjjjjjjjj.",".sjjjjjjjjs.","..jjjjjjjj..","..pppppppp..","..ppp..ppp..","..ppp..ppp..","..kkk..kkk..","kkkkkkkkkkkk"],
+DOG:["..oooo....oooo..",".oooooo..oooooo.",".ooowwwwwwwwooo.","..owwwwwwwwwwo..","..wwkwwwwwwkww..","..wwwwwwwwwwww..","..owwwwkkwwwwo..","..oowwwkkwwwoo..","...owwwwwwwwo...","...wwwkwwkwww...","....wwwkkwww....",".....wwppww.....","....rrrrrrrr....","....rrnnnnrr....",".....nnnnnn.....","......nnnn......"],
+HEART:[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."]};
+const DOGPAL={o:'#a0522d',w:'#fff8ee',k:'#1b1b2f',p:'#ff8fa3',r:'#e63946',n:'#8b5a2b'};
+const TONES=['#f6d1b1','#d9a27a','#8d5a3b'];
+const COLS=['#e63946','#1d4e89','#2a9d8f','#ffb703','#7b2cbf','#f15bb5'];
+function sprBody(map,pal){let r='';map.forEach((row,y)=>{[...row].forEach((c,x)=>{const col=pal[c];if(col)r+=`<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${col}"/>`})});return r}
+function sprSVG(map,pal,px,cls=''){const w=Math.max(...map.map(r=>r.length)),h=map.length;return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" width="${w*px}" height="${h*px}" shape-rendering="crispEdges" aria-hidden="true">${sprBody(map,pal)}</svg>`}
+function avPal(p){return {b:p.color,w:'#ffffff',h:p.skin==='F'?'#6b3e1d':'#3b2a1a',s:TONES[p.tone||0],k:'#1b1b2f',j:p.color,p:'#26355f'}}
+const avatar=(p,px)=>sprSVG(SPR[p.skin==='F'?'F':'H'],avPal(p),px);
+const dog=px=>sprSVG(SPR.DOG,DOGPAL,px);
+const heart=(on)=>`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" class="${on?'':'lost'}">${sprBody(SPR.HEART,{r:'#e63946'})}</svg>`;
+
+/* =========================================================
+   GRAPHIQUES
+   ========================================================= */
+const ease=t=>(1-Math.cos(Math.PI*t))/2;
+function evalK(K,x,lin){for(let i=0;i<K.length-1;i++){const[x0,y0]=K[i],[x1,y1]=K[i+1];if(x>=x0-1e-9&&x<=x1+1e-9){const t=(x-x0)/(x1-x0);return y0+(y1-y0)*(lin?t:ease(t))}}return NaN}
+function sampleK(K,lin){const p=[];for(let i=0;i<K.length-1;i++){const[x0,y0]=K[i],[x1,y1]=K[i+1];const n=lin?1:28;for(let j=(i?1:0);j<=n;j++){const t=j/n;p.push([x0+(x1-x0)*t,y0+(y1-y0)*(lin?t:ease(t))])}}return p}
+function graph(o){
+  const W=o.w||440,H=o.h||310,pd=36,{xmin,xmax,ymin,ymax}=o;
+  const X=x=>pd+(x-xmin)/(xmax-xmin)*(W-2*pd),Y=y=>(H-pd)-(y-ymin)/(ymax-ymin)*(H-2*pd);
+  const xs=o.xstep||1,ys=o.ystep||1,xl=o.xlab||xs,yl=o.ylab||ys;
+  const xf=o.xfmt||(v=>nf(v)),yf=o.yfmt||(v=>nf(v));
+  let s=`<svg class="graph" viewBox="0 0 ${W} ${H}" data-g="${[xmin,xmax,ymin,ymax,W,H,pd].join(',')}" role="img" aria-label="${o.aria||'Représentation graphique'}"><rect class="gbg" width="${W}" height="${H}"/>`;
+  if(o.hl){const[a,b]=o.hl;s+=`<rect class="ghl" x="${X(a)}" y="${pd-8}" width="${X(b)-X(a)}" height="${H-2*pd+16}"/>`}
+  for(let x=Math.ceil(xmin/xs-1e-9)*xs;x<=xmax+1e-9;x+=xs)s+=`<line class="gg" x1="${X(x)}" y1="${pd-10}" x2="${X(x)}" y2="${H-pd+10}"/>`;
+  for(let y=Math.ceil(ymin/ys-1e-9)*ys;y<=ymax+1e-9;y+=ys)s+=`<line class="gg" x1="${pd-10}" y1="${Y(y)}" x2="${W-pd+10}" y2="${Y(y)}"/>`;
+  const ax=o.frame?xmin:(xmin<=0&&xmax>=0?0:xmin),ay=o.frame?ymin:(ymin<=0&&ymax>=0?0:ymin);
+  // neige sous la courbe
+  (o.curves||[]).forEach(c=>{if(c.keys&&o.snow){const p=sampleK(c.keys,c.lin);s+=`<path class="gsnow" d="M${X(p[0][0])} ${Y(ymin)} L${p.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' L')} L${X(p[p.length-1][0])} ${Y(ymin)}Z"/>`}});
+  s+=`<line class="ax" x1="${pd-12}" y1="${Y(ay)}" x2="${W-pd+14}" y2="${Y(ay)}"/><polygon points="${W-pd+20},${Y(ay)} ${W-pd+10},${Y(ay)-5} ${W-pd+10},${Y(ay)+5}" fill="#14213d"/>`;
+  s+=`<line class="ax" x1="${X(ax)}" y1="${H-pd+12}" x2="${X(ax)}" y2="${pd-14}"/><polygon points="${X(ax)},${pd-20} ${X(ax)-5},${pd-10} ${X(ax)+5},${pd-10}" fill="#14213d"/>`;
+  for(let x=Math.ceil(xmin/xl-1e-9)*xl;x<=xmax+1e-9;x+=xl){if(Math.abs(x-ax)<1e-9&&!o.frame)continue;s+=`<line class="ax" x1="${X(x)}" y1="${Y(ay)-3}" x2="${X(x)}" y2="${Y(ay)+3}"/><text x="${X(x)+(o.frame&&Math.abs(x-ax)<1e-9?4:0)}" y="${Y(ay)+18}" text-anchor="${o.frame&&Math.abs(x-ax)<1e-9?'start':'middle'}">${xf(x)}</text>`}
+  for(let y=Math.ceil(ymin/yl-1e-9)*yl;y<=ymax+1e-9;y+=yl){if(Math.abs(y-ay)<1e-9&&!o.frame)continue;s+=`<line class="ax" x1="${X(ax)-3}" y1="${Y(y)}" x2="${X(ax)+3}" y2="${Y(y)}"/><text x="${X(ax)-6}" y="${Y(y)+4}" text-anchor="end">${yf(y)}</text>`}
+  if(!o.frame)s+=`<text x="${X(0)-6}" y="${Y(0)+16}" text-anchor="end">0</text>`;
+  s+=`<text x="${W-pd+12}" y="${Y(ay)-8}" font-style="italic">${o.xname||'x'}</text><text x="${X(ax)+8}" y="${pd-10}" font-style="italic">${o.yname||'y'}</text>`;
+  (o.curves||[]).forEach(c=>{
+    let pts=[];
+    if(c.keys)pts=[sampleK(c.keys,c.lin)];
+    else if(c.fn){let cur=[];const n=240;for(let j=0;j<=n;j++){const x=c.a+(c.b-c.a)*j/n,y=c.fn(x);if(!isFinite(y)||y<ymin-.3||y>ymax+.3){if(cur.length>1)pts.push(cur);cur=[];continue}cur.push([x,y])}if(cur.length>1)pts.push(cur)}
+    pts.forEach(p=>{s+=`<path class="${c.cls||'cv'}" d="M${p.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' L')}"/>`});
+    if(c.name){s+=`<text class="cn" x="${W-pd-4}" y="${pd+4}" text-anchor="end" font-weight="700" fill="#c1121f" font-style="italic">${c.name}</text>`}
+  });
+  (o.dots||[]).forEach(d=>{s+=`<circle cx="${X(d[0])}" cy="${Y(d[1])}" r="5" fill="${d[2]||'#c1121f'}"/>`});
+  if(o.segs){const K=o.segs;for(let i=0;i<K.length-1;i++){const p=sampleK([K[i],K[i+1]]);s+=`<path class="seg" data-i="${i}" d="M${p.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' L')}"/>`}}
+  return s+'</svg>';
+}
+function win(K,o={}){const xv=K.map(p=>p[0]),yv=K.map(p=>p[1]);return Object.assign({xmin:Math.min(-1,Math.min(...xv)-1),xmax:Math.max(1,Math.max(...xv)+1),ymin:Math.min(-1,Math.min(...yv)-1),ymax:Math.max(1,Math.max(...yv)+1)},o)}
+function kGraph(K,o={}){return graph(Object.assign(win(K),{curves:[{keys:K,name:'\u{1D49E}f'}],dots:[K[0],K[K.length-1]]},o))}
+function ride(root,K,a,b){const svg=root.querySelector('svg.graph');if(!svg||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const[xmin,xmax,ymin,ymax,W,H,pd]=svg.dataset.g.split(',').map(Number);const X=x=>pd+(x-xmin)/(xmax-xmin)*(W-2*pd),Y=y=>(H-pd)-(y-ymin)/(ymax-ymin)*(H-2*pd);const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<g transform="translate(-9,-24) scale(1.5)">${sprBody(SPR[P().skin==='F'?'F':'H'],avPal(P()))}</g>`;svg.appendChild(g);const t0=performance.now(),D=1400;function f(t){const k=Math.min(1,(t-t0)/D),x=a+(b-a)*k;g.setAttribute('transform',`translate(${X(x)},${Y(evalK(K,x))})`);if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+
+/* ---------- tableau de variations ---------- */
+const ARW={u:'<svg viewBox="0 0 60 60" width="54" height="54"><line x1="6" y1="54" x2="50" y2="10" stroke="currentColor" stroke-width="2.5"/><polygon points="55,5 41,10 50,19" fill="currentColor"/></svg>',d:'<svg viewBox="0 0 60 60" width="54" height="54"><line x1="6" y1="6" x2="50" y2="50" stroke="currentColor" stroke-width="2.5"/><polygon points="55,55 50,41 41,50" fill="currentColor"/></svg>',c:'<svg viewBox="0 0 60 60" width="54" height="54"><line x1="4" y1="30" x2="48" y2="30" stroke="currentColor" stroke-width="2.5"/><polygon points="56,30 45,24 45,36" fill="currentColor"/></svg>'};
+const cell=v=>typeof v==='number'?tn(v):v;
+function vtable(xs,ys,dirs,o={}){
+  const n=xs.length;let h=`<table class="vt ${o.small?'small':''}"><tr><th>${T(o.xl||'x')}</th>`;
+  for(let i=0;i<n;i++){h+=`<td>${T(cell(xs[i]))}</td>`;if(i<n-1)h+='<td class="ac"></td>'}
+  h+=`</tr><tr class="fr"><th>${T(o.fl||'f(x)')}</th>`;
+  for(let i=0;i<n;i++){const y=ys[i];
+    if(y&&typeof y==='object'){const pl=dirs[i-1]==='d'?'b':'t',pr=dirs[i]==='d'?'t':'b';h+=`<td><div class="vb"><span class="${pl}">${T(cell(y.l))}</span><span class="dbl"></span><span class="${pr}">${T(cell(y.r))}</span></div></td>`}
+    else{let pos='m';if(dirs[i-1]==='u'||dirs[i]==='d')pos='t';else if(dirs[i-1]==='d'||dirs[i]==='u')pos='b';h+=`<td class="${pos}">${y===''||y==null?'':T(cell(y))}</td>`}
+    if(i<n-1)h+=`<td class="ac">${ARW[dirs[i]]||''}</td>`}
+  return h+'</tr></table>';
+}
+const dirsOf=K=>K.slice(1).map((p,i)=>p[1]>K[i][1]?'u':p[1]<K[i][1]?'d':'c');
+const vtK=(K,o)=>vtable(K.map(p=>p[0]),K.map(p=>p[1]),dirsOf(K),o);
+function signTable(r,sl,sr,fl='f(x)'){return `<table class="vt small st"><tr><th>${T('x')}</th><td>${T('-\\infty')}</td><td></td><td>${T(tn(r))}</td><td></td><td>${T('+\\infty')}</td></tr><tr><th>${T(fl)}</th><td></td><td>${T(sl)}</td><td class="z">${T('0')}</td><td>${T(sr)}</td><td></td></tr></table>`}
+
+/* ---------- fonctions aléatoires « profil de piste » ---------- */
+function randKeys(o={}){
+  for(let t=0;t<80;t++){
+    const n=o.n||R(3,5),xs=[R(-5,-2)];
+    for(let i=1;i<n;i++)xs.push(xs[i-1]+R(o.gmin||1,3));
+    if(xs[n-1]>7)continue;
+    let dir=pick([1,-1]);const ys=[R(-2,3)];let ok=true;
+    for(let i=1;i<n;i++){const p=ys[i-1];let lo,hi;if(dir>0){lo=p+1;hi=Math.min(5,p+4)}else{lo=Math.max(-3,p-4);hi=p-1}if(lo>hi){ok=false;break}ys.push(R(lo,hi));dir=-dir}
+    if(!ok)continue;
+    const K=xs.map((x,i)=>[x,ys[i]]);
+    if(o.test&&!o.test(K))continue;
+    return K;
+  }
+  return [[-3,1],[0,4],[3,-1],[5,2]];
+}
+const inside=(a,b)=>{const r=[];for(let t=a+.5;t<b-1e-9;t+=.5)r.push(t);return r};
+const dw=d=>d==='u'?'croissante':d==='d'?'décroissante':'constante';
+
+/* =========================================================
+   WIDGETS DE RÉPONSE
+   ========================================================= */
+function wQCM(opts,o={}){const order=o.keep?opts:shuffle(opts);let sel=-1;return{
+  html:`<div class="qcm ${o.cols===2?'c2':''}">${order.map((op,i)=>`<button class="opt" data-i="${i}">${op.h}</button>`).join('')}</div>`,
+  mount(r){r.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{SFX.click();sel=+b.dataset.i;r.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b))})},
+  get:()=>sel<0?null:order[sel]}}
+const qcmCheck=v=>({ok:!!v.ok,msg:v.why});
+function wNum(fields){return{
+  html:`<div class="nfs">${fields.map((f,i)=>`<label class="nf"><span>${f.l}</span><input data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="réponse ${i+1}"></label>`).join('')}</div><div class="muted math-note">Nombres décimaux avec une virgule (ex. 2,5) ou fractions (ex. 1/3).</div>`,
+  mount(r){this.r=r;r.querySelectorAll('input').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('valider')?.click()}))},
+  get(){const v=[...this.r.querySelectorAll('.nfs input')].map(i=>parseNum(i.value));return v.some(isNaN)?null:v}}}
+function numCheck(ans,tol=1e-6){return v=>({ok:v.every((x,i)=>eqn(x,ans[i],tol))})}
+function wIv(){const st={lo:'?',hi:'?'};return{
+  html:`<div class="ivw"><button class="br" data-s="lo" aria-label="crochet de gauche">?</button><input class="ivi" data-k="a" aria-label="borne de gauche" autocomplete="off"><span class="sc">;</span><input class="ivi" data-k="b" aria-label="borne de droite" autocomplete="off"><button class="br" data-s="hi" aria-label="crochet de droite">?</button></div><div class="ivh"><button class="mini" data-inf="a">${T('-\\infty')} à gauche</button><button class="mini" data-inf="b">${T('+\\infty')} à droite</button><span class="muted">Clique sur un crochet pour le tourner.</span></div>`,
+  mount(r){this.r=r;r.querySelectorAll('.br').forEach(b=>b.onclick=()=>{SFX.click();const s=b.dataset.s;st[s]=st[s]==='['?']':'[';b.textContent=st[s]});r.querySelectorAll('[data-inf]').forEach(b=>b.onclick=()=>{const k=b.dataset.inf;r.querySelector(`.ivi[data-k="${k}"]`).value=k==='a'?'-∞':'+∞'})},
+  get(){const a=parseBound(this.r.querySelector('[data-k=a]').value),b=parseBound(this.r.querySelector('[data-k=b]').value);if(isNaN(a)||isNaN(b)||st.lo==='?'||st.hi==='?')return null;return{a,b,lo:st.lo,hi:st.hi}}}}
+function ivCheck(A){return v=>{
+  if(eqn(v.a,A.b)&&eqn(v.b,A.a)&&!eqn(A.a,A.b))return{ok:false,msg:'Dans un intervalle, on écrit d’abord la plus petite borne (celle de gauche).'};
+  if(!eqn(v.a,A.a)||!eqn(v.b,A.b))return{ok:false};
+  if(v.lo!==A.lo||v.hi!==A.hi)return{ok:false,msg:(!isFinite(A.a)||!isFinite(A.b))?L`Les bornes sont bonnes ! Vérifie les crochets : du côté de \(\infty\), le crochet est toujours ouvert.`:'Les bornes sont bonnes ! Vérifie les crochets : crochet fermé si la borne est incluse, ouvert sinon.'};
+  return{ok:true}}}
+function wOrd(items){const it=shuffle(items);let seq=[];return{
+  html:`<div class="muted">Clique sur les nombres dans l’ordre <b>croissant</b> (du plus petit au plus grand).</div><div class="ord" id="opool">${it.map(x=>`<button class="ochip" data-id="${x.id}">${x.h}</button>`).join('')}</div><div class="ord slots" id="oslots" aria-label="ton classement"></div><div><button class="mini" id="oreset">Tout effacer</button></div>`,
+  mount(r){this.r=r;const draw=()=>{r.querySelector('#oslots').innerHTML=seq.map((id,i)=>(i?'<span class="sc">'+T('\\lt ')+'</span>':'')+`<button class="ochip" data-back="${id}">${items.find(x=>x.id===id).h}</button>`).join('');km(r.querySelector('#oslots'));r.querySelectorAll('#opool .ochip').forEach(b=>b.classList.toggle('used',seq.includes(b.dataset.id)));r.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{seq=seq.filter(x=>x!==b.dataset.back);draw()})};
+    r.querySelectorAll('#opool .ochip').forEach(b=>b.onclick=()=>{if(!seq.includes(b.dataset.id)){SFX.click();seq.push(b.dataset.id);draw()}});r.querySelector('#oreset').onclick=()=>{seq=[];draw()}},
+  get:()=>seq.length===items.length?seq:null}}
+function wClick(svg){let sel=-1;return{
+  html:`<div class="fig">${svg}</div><div class="muted">Clique directement sur un morceau de la courbe pour le sélectionner (il devient vert).</div>`,
+  mount(r){r.querySelectorAll('.seg').forEach(p=>p.onclick=()=>{SFX.click();sel=+p.dataset.i;r.querySelectorAll('.seg').forEach(q=>q.classList.toggle('on',q===p))})},
+  get:()=>sel<0?null:sel}}
+function wVT(K,showX){const n=K.length,dirs=Array(n-1).fill('?');
+  let h=`<table class="vt edit"><tr><th>${T('x')}</th>`;
+  for(let i=0;i<n;i++){h+=`<td>${showX?T(tn(K[i][0])):`<input data-x="${i}" inputmode="decimal" aria-label="valeur de x numéro ${i+1}">`}</td>`;if(i<n-1)h+='<td class="ac"></td>'}
+  h+=`</tr><tr class="fr"><th>${T('f(x)')}</th>`;
+  for(let i=0;i<n;i++){h+=`<td class="m"><input data-y="${i}" inputmode="decimal" aria-label="image numéro ${i+1}"></td>`;if(i<n-1)h+=`<td class="ac"><button class="arr" data-a="${i}" aria-label="choisir la flèche">?</button></td>`}
+  h+='</tr></table>';
+  return{html:`<div style="overflow-x:auto">${h}</div><div class="muted">Clique sur les « ? » pour choisir la flèche (montée ↗ ou descente ↘), puis écris les valeurs.</div>`,
+  mount(r){this.r=r;r.querySelectorAll('.arr').forEach(b=>b.onclick=()=>{SFX.click();const i=+b.dataset.a;dirs[i]=dirs[i]==='u'?'d':'u';b.textContent=dirs[i]==='u'?'↗':'↘';
+    // placer les valeurs en haut / en bas comme dans un vrai tableau
+    r.querySelectorAll('[data-y]').forEach(inp=>{const k=+inp.dataset.y,td=inp.parentElement;let pos='m';if(dirs[k-1]==='u'||dirs[k]==='d')pos='t';else if(dirs[k-1]==='d'||dirs[k]==='u')pos='b';td.className=pos})})},
+  get(){const g=s=>[...this.r.querySelectorAll(s)].map(i=>parseNum(i.value));const ys=g('[data-y]'),xs=showX?K.map(p=>p[0]):g('[data-x]');if(ys.some(isNaN)||xs.some(isNaN)||dirs.includes('?'))return null;return{xs,ys,dirs:dirs.slice()}}}}
+
+/* =========================================================
+   CONTENU DE COURS (fiches méthode)
+   ========================================================= */
+const exK=[[-2,3],[-1,1],[1,3],[2,1.5]];
+const R13=L`<details class="r13"><summary>Rappels du chapitre 13 (bases sur les fonctions)</summary>
+<ul><li><b>Image</b> : \(f(x)\) est l’image de \(x\). Sur la courbe, on part de \(x\) sur l’axe horizontal, on monte jusqu’à la courbe, on lit l’ordonnée.</li>
+<li><b>Antécédent</b> : un antécédent de \(k\) est un nombre \(x\) tel que \(f(x)=k\) (on part de \(k\) sur l’axe vertical).</li>
+<li><b>Ensemble de définition</b> \(D_f\) : toutes les valeurs de \(x\) qui ont une image. Sur une courbe : de l’abscisse du point le plus à gauche à celle du point le plus à droite.</li>
+<li><b>Intervalles</b> : \([a\,;\,b]\) = les nombres \(x\) tels que \(a\leqslant x\leqslant b\). Crochet fermé : borne incluse ; ouvert \(]\ldots[\) : borne exclue. Avec \(-\infty\) ou \(+\infty\), le crochet est toujours ouvert.</li>
+<li>Un point \(M(x\,;\,y)\) est sur \(\mathcal C_f\) si et seulement si \(y=f(x)\).</li></ul></details>`;
+
+const M1=L`<h3>Définition</h3><p>Soit \(f\) une fonction définie sur un intervalle \(I\).</p>
+<ul><li>\(f\) est <b>croissante</b> sur \(I\) si, quand \(x\) augmente, \(f(x)\) augmente : pour tous \(a\) et \(b\) de \(I\), si \(a\leqslant b\) alors \(f(a)\leqslant f(b)\). La courbe <b>monte</b>.</li>
+<li>\(f\) est <b>décroissante</b> sur \(I\) si, quand \(x\) augmente, \(f(x)\) diminue : si \(a\leqslant b\) alors \(f(a)\geqslant f(b)\). La courbe <b>descend</b>.</li>
+<li>\(f\) est <b>constante</b> sur \(I\) si elle garde la même valeur : la courbe est horizontale.</li>
+<li>\(f\) est <b>monotone</b> sur \(I\) si elle ne change pas de sens de variation sur \(I\).</li></ul>
+<h3>Méthode : décrire les variations avec la courbe</h3>
+<ol><li>Je lis la courbe <b>de gauche à droite</b>, comme un skieur qui avance (\(x\) augmente).</li><li>Je repère les bornes de \(D_f\) et les abscisses où la courbe change de sens (sommets et creux).</li><li>J’écris une phrase par morceau : « \(f\) est décroissante sur \([-2\,;\,-1]\) ».</li></ol>
+<p class="tip">Les intervalles s’écrivent avec les <b>abscisses</b> (valeurs de \(x\), axe horizontal), jamais avec les ordonnées.</p>
+<div class="sol-g">${''}</div>`;
+const M2=L`<h3>Définition</h3><p>Un <b>tableau de variations</b> résume les variations de \(f\) sur son ensemble de définition : une flèche ↗ quand \(f\) est croissante, ↘ quand elle est décroissante.</p>
+<h3>Méthode 1 : dresser le tableau à partir de la courbe</h3><ol><li>Ligne des \(x\) : la borne de gauche de \(D_f\), les abscisses des sommets et des creux, la borne de droite.</li><li>Ligne de \(f(x)\) : une flèche par morceau, et au bout de chaque flèche l’<b>image</b> \(f(x)\) (lue sur l’axe vertical).</li></ol>
+<h3>Méthode 2 : exploiter le tableau</h3><ul><li><b>Comparer \(f(a)\) et \(f(b)\)</b> : seulement si \(a\) et \(b\) sont dans un même intervalle où \(f\) est monotone. Croissante : l’ordre est conservé. Décroissante : l’ordre est inversé.</li>
+<li><b>Encadrer \(f(x)\)</b> pour \(x\in[p\,;\,q]\) : je regarde la plus petite et la plus grande valeur du tableau sur \([p\,;\,q]\).</li>
+<li><b>Nombre de solutions de \(f(x)=k\)</b> : je compte les flèches qui « passent » par la hauteur \(k\).</li></ul>`;
+const M3=L`<h3>Définition</h3><p>Soit \(f\) définie sur un intervalle \(I\).</p><ul><li>\(f\) admet un <b>maximum</b> \(M\) sur \(I\), atteint en \(x=a\), si \(f(a)=M\) et \(f(x)\leqslant M\) pour tout \(x\) de \(I\). Le point le plus haut a pour coordonnées \((a\,;\,M)\).</li><li>\(f\) admet un <b>minimum</b> \(m\) sur \(I\), atteint en \(x=b\), si \(f(b)=m\) et \(f(x)\geqslant m\) pour tout \(x\) de \(I\). Coordonnées \((b\,;\,m)\).</li><li>Maximum ou minimum = <b>extremum</b>.</li></ul>
+<h3>Méthode 3 : déterminer un extremum</h3><ul><li><b>Sur la courbe</b> : je cherche le point le plus haut (ou le plus bas). Le maximum est son <b>ordonnée</b>, il est atteint en son <b>abscisse</b>.</li><li><b>Dans un tableau</b> : je compare toutes les valeurs de la ligne \(f(x)\) (y compris aux bornes !). Il peut être atteint en plusieurs \(x\).</li><li><b>Par le calcul</b> : si \(f(x)=(x-h)^2+k\), comme un carré est toujours positif, \((x-h)^2\geqslant 0\) donc \(f(x)\geqslant k\), et \(f(h)=k\) : le minimum est \(k\), atteint en \(x=h\).</li></ul>`;
+const M4=L`<h3>Taux d’accroissement</h3><p>Pour une fonction affine \(f(x)=mx+p\) et deux réels \(a\neq b\) : \[m=\dfrac{f(b)-f(a)}{b-a}\] \(m\) est le <b>coefficient directeur</b> (taux d’accroissement), \(p=f(0)\) est l’<b>ordonnée à l’origine</b>.</p>
+<h3>Propriété</h3><ul><li>Si \(m\gt 0\) : \(f\) est <b>strictement croissante</b> sur \(\mathbb R\).</li><li>Si \(m\lt 0\) : \(f\) est <b>strictement décroissante</b> sur \(\mathbb R\).</li><li>Si \(m=0\) : \(f\) est <b>constante</b>.</li></ul>
+<h3>Méthode 4 : sens, droite et signe</h3><ol><li>Je repère \(m\) (le nombre devant \(x\)) : son signe donne le sens de variation.</li><li>Pour la droite : elle coupe l’axe vertical en \(p\) ; quand \(x\) avance de 1, on monte (ou descend) de \(m\).</li><li>Signe : je résous \(f(x)=0\), soit \(x=-\dfrac{p}{m}\). Si \(m\gt0\) : « \(-\) puis \(+\) » ; si \(m\lt0\) : « \(+\) puis \(-\) ».</li></ol>
+<p class="tip">Expression « déguisée » ? Je développe et je réduis d’abord : si les \(x^2\) disparaissent, on obtient \(mx+p\).</p>`;
+const M5=L`<h3>Fonctions de référence</h3><div class="refs">
+<div><b>Carré</b> \(x\mapsto x^2\)<br>Décroissante sur \(]-\infty\,;\,0]\), croissante sur \([0\,;\,+\infty[\). Minimum 0 en 0.${'TBLCARRE'}</div>
+<div><b>Inverse</b> \(x\mapsto \dfrac1x\)<br>Décroissante sur \(]-\infty\,;\,0[\) et sur \(]0\,;\,+\infty[\). Pas définie en 0, ni minimum ni maximum.${'TBLINV'}</div>
+<div><b>Racine carrée</b> \(x\mapsto\sqrt x\)<br>Définie sur \([0\,;\,+\infty[\), croissante. Minimum 0 en 0.</div>
+<div><b>Cube</b> \(x\mapsto x^3\)<br>Croissante sur \(\mathbb R\). Ni minimum ni maximum.</div>
+<div><b>Valeur absolue</b> \(x\mapsto|x|\)<br>\(|x|=x\) si \(x\geqslant0\), \(|x|=-x\) si \(x\leqslant 0\). \(|x|\) est la <b>distance</b> entre \(x\) et 0 ; \(|x-a|\) la distance entre \(x\) et \(a\). Décroissante sur \(]-\infty\,;\,0]\), croissante sur \([0\,;\,+\infty[\).</div></div>
+<h3>Méthode : comparer sans calculer</h3><ol><li>Je reconnais la fonction de référence (par exemple \((-2{,}7)^2\) : fonction carré).</li><li>Je vérifie que les deux nombres sont dans un <b>même intervalle</b> où elle est monotone.</li><li>Croissante : même ordre. Décroissante : ordre inversé. Je rédige : « la fonction carré est décroissante sur \(]-\infty\,;\,0]\) et \(-2{,}71\lt-2{,}7\) donc \((-2{,}71)^2\gt(-2{,}7)^2\) ».</li></ol>
+<p class="tip">Pour encadrer \(x^2\) quand \(x\in[-2\,;\,3]\) : attention, 0 est dans l’intervalle, donc le minimum est 0 !</p>`;
+function methodHTML(w){let h=w.method;
+  h=h.replace('TBLCARRE',vtable(['-\\infty',0,'+\\infty'],['+\\infty',0,'+\\infty'],['d','u'],{small:1,fl:'x^2'})).replace('TBLINV',vtable(['-\\infty',0,'+\\infty'],[0,{l:'-\\infty',r:'+\\infty'},0],['d','d'],{small:1,fl:'1/x'}));
+  if(w.id===0)h=h.replace('<div class="sol-g"></div>',`<div class="sol-g">${kGraph(exK,{w:360,h:240,snow:1})}</div><p class="muted">Ici : \\(f\\) est décroissante sur \\([-2\\,;\\,-1]\\), croissante sur \\([-1\\,;\\,1]\\), décroissante sur \\([1\\,;\\,2]\\).</p>`);
+  if(w.id===1)h+=`<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center"><div class="sol-g">${kGraph(exK,{w:320,h:220})}</div>${vtK(exK,{small:1})}</div>`;
+  return h+R13}
+
+/* =========================================================
+   GÉNÉRATEURS — MONDE 1 : sens de variation
+   ========================================================= */
+function g1_sens(){
+  const K=randKeys(),D=dirsOf(K),n=K.length;let a,b,ans,i;
+  if(Math.random()<.68){i=R(0,n-2);const x0=K[i][0],x1=K[i+1][0];a=R(x0,x1-1);b=R(a+1,x1);ans=D[i]}
+  else{i=R(1,n-2);a=R(K[i-1][0],K[i][0]-1);b=R(K[i][0]+1,K[i+1][0]);ans='n'}
+  const H={u:L`croissante : quand \(x\) augmente, la courbe monte`,d:L`décroissante : quand \(x\) augmente, la courbe descend`,n:'ni l’un ni l’autre : la courbe change de sens sur cet intervalle'};
+  const why={u:'Relis la courbe de gauche à droite, dans le sens où x augmente.',d:'Relis la courbe de gauche à droite, dans le sens où x augmente.',n:`Y a-t-il vraiment un sommet ou un creux entre ${tx(a)} et ${tx(b)} ?`};
+  return{comp:'Représenter',p:L`Voici le profil de la piste, c’est la courbe \(\mathcal C_f\). Sur l’intervalle ${T(iv(a,b))} (zone colorée), la fonction \(f\) est :`,
+    fig:kGraph(K,{hl:[a,b],snow:1}),w:wQCM(['u','d','n'].map(k=>({h:H[k],ok:k===ans,why:why[k]})),{keep:1}),check:qcmCheck,
+    hint:`Pose ton doigt sur la courbe en \\(x=${tn(a)}\\) puis avance vers la droite jusqu’à \\(x=${tn(b)}\\). Tu montes tout le temps, tu descends tout le temps, ou les deux ?`,
+    sol:ans==='n'?`La courbe change de sens en \\(x=${tn(K[i][0])}\\) : \\(f\\) n’est pas monotone sur ${T(iv(a,b))}.`:`Sur ${T(iv(a,b))}, la courbe ${ans==='u'?'monte':'descend'} : \\(f\\) est <b>${dw(ans)}</b> sur cet intervalle.`,
+    onOk:el=>ride(el,K,a,b)}}
+function g1_click(){
+  const K=randKeys({n:R(4,5)}),D=dirsOf(K),d=pick(['u','d']);const idx=D.map((x,i)=>x===d?i:-1).filter(i=>i>=0);const i=pick(idx);
+  const c=pick(inside(K[i][0],K[i+1][0]));const need=idx.length>1;
+  return{comp:'Chercher',p:`Mission piste ! Clique sur la portion de la courbe \\(\\mathcal C_f\\) où \\(f\\) est <b>${dw(d)}</b>${need?` et qui contient l’abscisse \\(x=${tn(c)}\\)`:''}.<br><span class="muted">(${d==='u'?'le skieur remonte en télésiège':'le skieur descend la piste'})</span>`,
+    fig:'',w:wClick(graph(Object.assign(win(K),{curves:[{keys:K}],dots:[K[0],K[K.length-1]],segs:K,snow:1}))),
+    check:v=>v===i?{ok:true}:D[v]===d?{ok:false,msg:`Sur ce morceau, \\(f\\) est bien ${dw(d)}, mais il ne contient pas \\(x=${tn(c)}\\). Repère d’abord \\(x=${tn(c)}\\) sur l’axe horizontal.`}:{ok:false,msg:`Sur ce morceau, quand \\(x\\) augmente, la courbe ${D[v]==='u'?'monte':'descend'} : \\(f\\) y est ${dw(D[v])}.`},
+    hint:'Lis la courbe de gauche à droite. Croissante = la courbe monte ; décroissante = elle descend.',sol:`Il fallait cliquer sur le morceau entre \\(x=${tn(K[i][0])}\\) et \\(x=${tn(K[i+1][0])}\\) : \\(f\\) est ${dw(d)} sur ${T(iv(K[i][0],K[i+1][0]))}.`,
+    onOk:el=>ride(el,K,K[i][0],K[i+1][0])}}
+function g1_interval(){
+  const ctx=Math.random()<.4;let K=randKeys();
+  if(ctx){const s0=K[0][0];K=K.map(([x,y])=>[x-s0,y])}          // le temps commence à t = 0 AVANT de choisir les valeurs
+  const D=dirsOf(K),i=R(0,K.length-2),d=D[i];
+  const same=D.filter(x=>x===d).length>1,c=pick(inside(K[i][0],K[i+1][0]));
+  const A={a:K[i][0],b:K[i+1][0],lo:'[',hi:']'};let fig,p,sv;
+  if(ctx){
+    fig=graph(Object.assign(win(K,{xmin:0,ymin:Math.min(...K.map(q=>q[1]))-1}),{frame:1,curves:[{keys:K}],dots:[K[0],K[K.length-1]],snow:1,xname:'t (h)',yname:'A(t) en m',yfmt:y=>String(2000+100*y),xfmt:x=>nf(x)}));
+    p=`La courbe donne l’altitude \\(A(t)\\) (en m) d’une rando en raquettes en fonction du temps \\(t\\) (en heures), pour \\(t\\in${iv(K[0][0],K[K.length-1][0])}\\). Donne le plus grand intervalle de temps ${same?`contenant \\(t=${tn(c)}\\) `:''}pendant lequel l’altitude <b>${d==='u'?'augmente':'diminue'}</b>.`;
+    sv=`L’altitude ${d==='u'?'augmente':'diminue'} de \\(t=${tn(A.a)}\\) à \\(t=${tn(A.b)}\\) : \\(A\\) est ${dw(d)} sur ${T(iv(A.a,A.b))}.`}
+  else{fig=kGraph(K,{snow:1});p=`Donne le plus grand intervalle ${same?`contenant \\(${tn(c)}\\) `:''}sur lequel \\(f\\) est <b>${dw(d)}</b>.`;sv=`\\(f\\) est ${dw(d)} sur ${T(iv(A.a,A.b))}.`}
+  return{comp:ctx?'Modéliser':'Représenter',p,fig,w:wIv(),check:ivCheck(A),dbg:{K,c,A,same},hint:'Repère où la courbe change de sens : les bornes de l’intervalle sont des <b>abscisses</b> (lues sur l’axe horizontal). Aux sommets, creux et extrémités, les crochets sont fermés.',sol:sv}}
+function g1_def(){
+  const v=R(1,3);
+  if(v===1){const p=R(-7,-2),q=R(4,9),a=R(p,0),b=R(a+1,q),d=pick(['u','d']);const r=d==='u'?'\\leqslant ':'\\geqslant ',o=d==='u'?'\\geqslant ':'\\leqslant ';
+    return{comp:'Raisonner',p:`\\(f\\) est <b>${dw(d)}</b> sur ${T(iv(p,q))}. On sait que \\(${tn(a)}\\lt ${tn(b)}\\). Que peut-on dire ?`,fig:'',
+      w:wQCM([{h:T(`f(${tn(a)})${r}f(${tn(b)})`),ok:1},{h:T(`f(${tn(a)})${o}f(${tn(b)})`),why:d==='u'?'Une fonction croissante conserve l’ordre.':'Une fonction décroissante inverse l’ordre.'},{h:'On ne peut rien dire',why:`Les deux nombres sont dans l’intervalle où \\(f\\) est ${dw(d)} : on peut utiliser la définition.`}],{keep:1}),check:qcmCheck,
+      hint:'Relis la définition : si \\(a\\leqslant b\\) alors… (croissante : même ordre ; décroissante : ordre inversé).',sol:`\\(f\\) est ${dw(d)} sur ${T(iv(p,q))} et \\(${tn(a)}\\lt ${tn(b)}\\), donc \\(f(${tn(a)})${r}f(${tn(b)})\\).`}}
+  if(v===2){const d=pick(['u','d']);const ok=d==='u'?'\\leqslant ':'\\geqslant ',ko=d==='u'?'\\geqslant ':'\\leqslant ';
+    return{comp:'Communiquer',p:`Quelle phrase traduit « \\(f\\) est <b>${dw(d)}</b> sur \\(I\\) » ?`,fig:'',
+      w:wQCM([{h:`Pour tous \\(a\\) et \\(b\\) de \\(I\\) : si \\(a\\leqslant b\\) alors \\(f(a)${ok}f(b)\\).`,ok:1},{h:`Pour tous \\(a\\) et \\(b\\) de \\(I\\) : si \\(a\\leqslant b\\) alors \\(f(a)${ko}f(b)\\).`,why:`Ça, c’est la définition d’une fonction ${d==='u'?'décroissante':'croissante'}.`},{h:`Il existe deux nombres \\(a\\leqslant b\\) de \\(I\\) tels que \\(f(a)${ok}f(b)\\).`,why:'Deux nombres ne suffisent pas : il faut que ce soit vrai pour <b>tous</b> les nombres de I.'},{h:`Quand \\(x\\) augmente, \\(f(x)\\) ${d==='u'?'diminue':'augmente'}.`,why:'C’est le contraire !'}]),check:qcmCheck,
+      hint:'Une définition doit marcher pour <b>tous</b> les nombres de l’intervalle.',sol:`\\(f\\) ${dw(d)} sur \\(I\\) : pour tous \\(a\\leqslant b\\) de \\(I\\), \\(f(a)${ok}f(b)\\).`}}
+  const p=R(-3,1),q=R(8,12),a=R(p+1,3),b=R(a+2,q-1),fa=R(-4,9),d=pick(['u','d']);const r=d==='u'?'\\geqslant ':'\\leqslant ';
+  return{comp:'Raisonner',p:`\\(f\\) est ${dw(d)} sur ${T(iv(p,q))} et \\(f(${tn(a)})=${tn(fa)}\\). Que peut-on dire de \\(f(${tn(b)})\\) ?`,fig:'',
+    w:wQCM([{h:T(`f(${tn(b)})${r}${tn(fa)}`),ok:1},{h:T(`f(${tn(b)})${d==='u'?'\\leqslant ':'\\geqslant '}${tn(fa)}`),why:`\\(${tn(b)}\\) est plus grand que \\(${tn(a)}\\) : que fait une fonction ${dw(d)} ?`},{h:T(`f(${tn(b)})=${tn(b)}`),why:'L’image d’un nombre n’est pas ce nombre lui-même.'},{h:'On ne peut rien dire',why:'Les deux nombres sont dans l’intervalle : la définition permet de conclure.'}]),check:qcmCheck,
+    hint:`Compare d’abord \\(${tn(a)}\\) et \\(${tn(b)}\\), puis applique la définition.`,sol:`\\(${tn(a)}\\lt ${tn(b)}\\) et \\(f\\) est ${dw(d)} donc \\(f(${tn(b)})${r}f(${tn(a)})=${tn(fa)}\\).`}}
+function g1_tf(){
+  const p=R(-5,-1),q=R(p+2,p+4),r=R(q+2,q+5);
+  const S=[
+    ()=>({s:L`\(f\) est définie sur \([0\,;\,6]\) et \(f(0)\lt f(2)\lt f(4)\lt f(6)\). Alors \(f\) est forcément croissante sur \([0\,;\,6]\).`,v:false,why:'Faux : on ne connaît que 4 valeurs ! Entre elles, la courbe peut descendre. Contre-exemple :'+graph({xmin:-1,xmax:7,ymin:-1,ymax:6,w:300,h:220,curves:[{keys:[[0,0],[1,3],[2,1],[3,4],[4,2],[5,5],[6,3]]}],dots:[[0,0],[2,1],[4,2],[6,3]]})}),
+    ()=>({s:`\\(f\\) est croissante sur ${T(iv(p,q))} et décroissante sur ${T(iv(q,r))}. Alors \\(f\\) est monotone sur ${T(iv(p,r))}.`,v:false,why:`Faux : \\(f\\) change de sens en \\(${tn(q)}\\), elle n’est pas monotone sur ${T(iv(p,r))}.`}),
+    ()=>({s:`\\(f\\) est croissante sur ${T(iv(p,q))} et décroissante sur ${T(iv(q,r))}. Alors \\(f\\) est monotone sur ${T(iv(q,r))}.`,v:true,why:`Vrai : sur ${T(iv(q,r))}, \\(f\\) est toujours décroissante, elle ne change pas de sens.`}),
+    ()=>({s:`\\(f\\) est définie sur ${T(iv(p,r))} avec \\(f(${tn(p)})=1\\) et \\(f(${tn(r)})=5\\). Donc \\(f\\) est croissante sur ${T(iv(p,r))}.`,v:false,why:'Faux : connaître les valeurs aux deux bouts ne dit rien de ce qui se passe entre les deux (la courbe peut monter puis descendre puis remonter).'}),
+    ()=>({s:`Si \\(f\\) est décroissante sur \\([0\\,;\\,${r+5}]\\), alors \\(f(1)\\leqslant f(4)\\).`,v:false,why:'Faux : décroissante inverse l’ordre. 1 < 4 donc f(1) ⩾ f(4).'}),
+    ()=>({s:'Si la courbe de \\(f\\) descend quand on la lit de gauche à droite sur \\(I\\), alors \\(f\\) est décroissante sur \\(I\\).',v:true,why:'Vrai : c’est la lecture graphique de la définition.'}),
+    ()=>({s:`La fonction \\(f\\) définie par \\(f(x)=${R(2,9)}\\) a pour courbe une droite horizontale.`,v:true,why:'Vrai : f est constante, toutes les images sont égales, la courbe est parallèle à l’axe des abscisses.'})];
+  const s=pick(S)();
+  return{comp:'Raisonner',p:`<b>Vrai ou faux ?</b><br>${s.s}`,fig:'',w:wQCM([{h:'Vrai',ok:s.v,why:'Cherche un contre-exemple, ou relis la définition.'},{h:'Faux',ok:!s.v,why:'Relis bien la définition : est-ce vraiment impossible ?'}],{keep:1}),check:qcmCheck,
+    hint:'Pour montrer qu’une phrase est fausse, il suffit d’un <b>contre-exemple</b> (une courbe qui respecte les données mais pas la conclusion).',sol:s.why}}
+
+/* =========================================================
+   MONDE 2 : tableaux de variations
+   ========================================================= */
+function g2_build(){
+  const K=randKeys({n:R(3,4)}),showX=Math.random()<.5,D=dirsOf(K);
+  return{comp:'Représenter',p:`Le bureau des pistes doit afficher le panneau de cette piste. Dresse le tableau de variations de \\(f\\) sur son ensemble de définition.${showX?'':' (À toi aussi de remplir la ligne des \\(x\\) !)'}`,
+    fig:kGraph(K),w:wVT(K,showX),
+    check:v=>{if(!showX&&!v.xs.every((x,i)=>eqn(x,K[i][0])))return{ok:false,msg:'Ligne des x : la borne de gauche de Df, les abscisses où la courbe change de sens, puis la borne de droite.'};
+      if(!v.dirs.every((d,i)=>d===D[i]))return{ok:false,msg:'Vérifie le sens des flèches : ↗ quand la courbe monte de gauche à droite, ↘ quand elle descend.'};
+      if(!v.ys.every((y,i)=>eqn(y,K[i][1])))return{ok:false,msg:'Les flèches sont bonnes ! Sous chaque x, écris son image f(x) : l’ordonnée du point de la courbe (axe vertical).'};return{ok:true}},
+    hint:'Ligne des x : bornes de Df + abscisses des sommets et creux. Ligne f(x) : une flèche par morceau et les images au bout des flèches.',sol:'Le tableau attendu :'+vtK(K)}}
+function g2_match(){
+  const K=randKeys({n:4}),D=dirsOf(K),xs=K.map(p=>p[0]),ys=K.map(p=>p[1]);
+  if(Math.random()<.5){
+    const k=R(1,2),ys2=ys.slice();ys2[k]+=D[k-1]==='u'?1:-1;
+    const opts=[{h:vtK(K,{small:1}),ok:1},{h:vtable(xs,ys,D.map(d=>d==='u'?'d':'u'),{small:1}),why:'Les flèches sont à l’envers : relis la courbe de gauche à droite.'},{h:vtable(xs,ys2,D,{small:1}),why:'Une des valeurs de f(x) est fausse : relis les ordonnées des sommets et creux.'},{h:vtable(ys,xs,D,{small:1}),why:'Ce tableau confond x (abscisses) et f(x) (ordonnées).'}];
+    return{comp:'Représenter',p:'Quel panneau (tableau de variations) correspond à cette courbe ?',fig:kGraph(K),w:wQCM(opts,{cols:2}),check:qcmCheck,hint:'Vérifie dans l’ordre : les x (abscisses des sommets/creux et des bornes), le sens des flèches, puis les valeurs f(x).',sol:'Le bon tableau :'+vtK(K)}}
+  const mir=K.map(([x,y])=>[x,1-y]),k=R(1,2),sh=K.map((p,i)=>i===k?[p[0],p[1]+(D[k-1]==='u'?1:-1)]:p),xshift=K.map((p,i)=>i===k&&K[k+1][0]-K[k][0]>1?[p[0]+1,p[1]]:i===k?[p[0]-1,p[1]]:p);
+  const ok2=xshift[k][0]>xshift[k-1][0]&&xshift[k][0]<xshift[k+1][0];
+  const mk=Q=>graph(Object.assign(win(K.concat(mir)),{w:300,h:220,curves:[{keys:Q}],dots:[Q[0],Q[Q.length-1]]}));
+  const opts=[{h:mk(K),ok:1},{h:mk(mir),why:'Cette courbe monte quand le tableau dit qu’elle descend.'},{h:mk(sh),why:'Une valeur f(x) ne correspond pas au tableau.'}];
+  if(ok2)opts.push({h:mk(xshift),why:'Un sommet n’est pas à la bonne abscisse.'});
+  return{comp:'Représenter',p:'Quelle courbe correspond à ce tableau de variations ?',fig:vtK(K),w:wQCM(opts,{cols:2}),check:qcmCheck,hint:'Vérifie les points de la ligne du tableau : pour chaque x, le point (x ; f(x)) doit être sur la courbe, et le sens des flèches doit correspondre.',sol:'La bonne courbe :'+mk(K)}}
+function g2_compare(){
+  const K=randKeys({n:4}),D=dirsOf(K);
+  let a,b,ok,ds=[];
+  if(Math.random()<.6){const i=R(0,2);const c=shuffle([K[i][0],...inside(K[i][0],K[i+1][0]),K[i+1][0]]).slice(0,2).sort((u,v)=>u-v);[a,b]=c;const r=D[i]==='u'?'\\lt ':'\\gt ';const I=T(iv(K[i][0],K[i+1][0]));
+    ok={h:`\\(f(${tn(a)})${r}f(${tn(b)})\\) car \\(f\\) est ${dw(D[i])} sur ${I} et \\(${tn(a)}\\lt${tn(b)}\\)`,ok:1};
+    ds=[{h:`\\(f(${tn(a)})${opp(r)}f(${tn(b)})\\) car \\(f\\) est ${dw(D[i])} sur ${I}`,why:D[i]==='u'?'Croissante : l’ordre est conservé.':'Décroissante : l’ordre est inversé.'},{h:`\\(f(${tn(a)})\\lt f(${tn(b)})\\) car \\(${tn(a)}\\lt ${tn(b)}\\)`,why:r==='\\lt '?'Le signe est bon, mais la justification est fausse : a < b ne suffit pas, il faut le sens de variation de f.':'Attention : a < b ne suffit pas, il faut regarder le sens de variation.'},{h:'On ne peut pas conclure',why:`Les deux nombres sont dans ${I} où \\(f\\) est monotone : on peut conclure.`}];
+    var sol=`${tx(a)} et ${tx(b)} sont dans ${I} où \\(f\\) est ${dw(D[i])}, donc \\(f(${tn(a)})${r}f(${tn(b)})\\).`}
+  else{const i=R(0,1),j=R(i+1,2);a=pick(inside(K[i][0],K[i+1][0]));b=pick(inside(K[j][0],K[j+1][0]));
+    const ra=[Math.min(K[i][1],K[i+1][1]),Math.max(K[i][1],K[i+1][1])],rb=[Math.min(K[j][1],K[j+1][1]),Math.max(K[j][1],K[j+1][1])];
+    const lt=ra[1]<=rb[0],gt=rb[1]<=ra[0];const txt=`\\(f(${tn(a)})\\) est entre \\(${tn(ra[0])}\\) et \\(${tn(ra[1])}\\), et \\(f(${tn(b)})\\) entre \\(${tn(rb[0])}\\) et \\(${tn(rb[1])}\\)`;
+    if(lt||gt){const r=lt?'\\lt ':'\\gt ';ok={h:`\\(f(${tn(a)})${r}f(${tn(b)})\\) car ${txt}`,ok:1};ds=[{h:`\\(f(${tn(a)})${opp(r)}f(${tn(b)})\\) car ${txt}`,why:'Compare bien les deux encadrements.'},{h:'On ne peut pas conclure',why:'f change de sens entre les deux, mais les encadrements ne se chevauchent pas : on peut conclure.'},{h:`\\(f(${tn(a)})\\lt f(${tn(b)})\\) car \\(${tn(a)}\\lt ${tn(b)}\\)`,why:'a < b ne suffit jamais : il faut utiliser le tableau.'}];var sol=`${txt} : donc \\(f(${tn(a)})${r}f(${tn(b)})\\).`}
+    else{ok={h:'On ne peut pas conclure avec le tableau',ok:1};ds=[{h:`\\(f(${tn(a)})\\lt f(${tn(b)})\\) car \\(${tn(a)}\\lt ${tn(b)}\\)`,why:'a < b ne suffit pas : f change de sens entre les deux nombres.'},{h:`\\(f(${tn(a)})\\gt f(${tn(b)})\\) car \\(f\\) est ${dw(D[j])} sur ${T(iv(K[j][0],K[j+1][0]))}`,why:'Les deux nombres ne sont pas dans le même intervalle de monotonie.'}];var sol=`${txt} : les encadrements se chevauchent, on ne peut pas conclure.`}}
+  return{comp:'Communiquer',p:`Voici le tableau de variations de \\(f\\). Compare \\(f(${tn(a)})\\) et \\(f(${tn(b)})\\) en choisissant la réponse <b>correctement justifiée</b>.`,fig:vtK(K),w:wQCM([ok,...ds]),check:qcmCheck,
+    hint:'Est-ce que les deux nombres sont dans un même intervalle où f ne change pas de sens ? Si oui, utilise le sens de la flèche. Sinon, encadre chaque image.',sol}}
+function g2_encadre(){
+  const K=randKeys({n:4});let i=R(0,2),j=R(i+1,3);const ys=K.slice(i,j+1).map(p=>p[1]),m=Math.min(...ys),M=Math.max(...ys);
+  return{comp:'Calculer',p:`Voici le tableau de variations de \\(f\\). Pour \\(x\\in${iv(K[i][0],K[j][0])}\\), complète l’encadrement : \\(\\ldots\\leqslant f(x)\\leqslant\\ldots\\)`,fig:vtK(K),
+    w:wNum([{l:'Plus petite valeur :'},{l:'Plus grande valeur :'}]),check:v=>eqn(v[0],m)&&eqn(v[1],M)?{ok:true}:eqn(v[0],M)&&eqn(v[1],m)?{ok:false,msg:'Les valeurs sont bonnes mais inversées : la plus petite à gauche.'}:{ok:false},
+    hint:`Ne regarde que la partie du tableau entre \\(x=${tn(K[i][0])}\\) et \\(x=${tn(K[j][0])}\\) : quelle est la valeur la plus basse ? la plus haute ?`,sol:`Sur ${T(iv(K[i][0],K[j][0]))}, les valeurs de \\(f\\) vont de \\(${tn(m)}\\) à \\(${tn(M)}\\) : \\(${tn(m)}\\leqslant f(x)\\leqslant ${tn(M)}\\).`}}
+function g2_eq(){
+  if(Math.random()<.55){const K=randKeys({n:R(3,5)}),yv=K.map(p=>p[1]);let k;do{k=R(Math.min(...yv)-1,Math.max(...yv)+1)+pick([0,.5])}while(yv.includes(k));
+    let c=0;for(let i=0;i<K.length-1;i++){const lo=Math.min(K[i][1],K[i+1][1]),hi=Math.max(K[i][1],K[i+1][1]);if(k>lo&&k<hi)c++}
+    return{comp:'Chercher',p:`Combien l’équation \\(f(x)=${tn(k)}\\) a-t-elle de solutions sur l’ensemble de définition ?`,fig:vtK(K),w:wNum([{l:'Nombre de solutions :'}]),check:numCheck([c]),
+      hint:`Imagine une ligne horizontale à la hauteur \\(${tn(k)}\\) et compte combien de flèches la traversent.`,sol:`\\(${tn(k)}\\) est atteint ${c===0?'par aucune flèche':`une fois sur chaque flèche qui passe par cette hauteur : ${c} solution${c>1?'s':''}`}.`}}
+  let K,cr;let gg=0;do{K=randKeys({n:R(3,4)});cr=[];for(let i=0;i<K.length-1;i++)if(K[i][1]*K[i+1][1]<0)cr.push(i)}while((K.some(p=>p[1]===0)||cr.length<1||cr.length>2)&&++gg<500);
+  const Z=cr.map(i=>pick(inside(K[i][0],K[i+1][0])));
+  function set(want,closed){const B=[K[0][0],...Z,K[K.length-1][0]],res=[];for(let j=0;j<B.length-1;j++){const u=B[j],v=B[j+1];const key=K.find(p=>p[0]>=u&&p[0]<=v&&p[1]!==0);if(Math.sign(key[1])===want)res.push(iv(u,v,j===0||closed?'[':']',j===B.length-2||closed?']':'['))}return res.length?res.join('\\cup'):'\\varnothing'}
+  const want=pick([-1,1]),sym=want<0?'\\lt ':'\\gt ';const good=set(want,0),cands=[{h:T(good),ok:1},{h:T(set(-want,0)),why:`C’est l’ensemble où \\(f(x)${opp(sym)}0\\) : regarde bien le sens de l’inégalité.`},{h:T(set(want,1)),why:'Inégalité stricte : les valeurs où f(x)=0 ne sont pas solutions, crochets ouverts de ce côté.'}];
+  const seen=new Set();const opts=cands.filter(o=>!seen.has(o.h)&&seen.add(o.h));
+  return{comp:'Raisonner',p:`On sait que ${Z.map(z=>`\\(f(${tn(z)})=0\\)`).join(' et ')}. Résous l’inéquation \\(f(x)${sym}0\\).`,fig:vtK(K),w:wQCM(opts),check:qcmCheck,
+    hint:`Place les nombres où \\(f(x)=0\\) dans le tableau, puis cherche où \\(f(x)\\) est ${want<0?'en dessous':'au-dessus'} de 0.`,sol:`\\(f(x)${sym}0\\) pour \\(x\\in${good}\\).`}}
+
+/* =========================================================
+   MONDE 3 : maximum et minimum
+   ========================================================= */
+function g3_graph(){
+  const mx=Math.random()<.5;let K=randKeys({n:R(4,5),test:K=>{const y=K.map(p=>p[1]),e=mx?Math.max(...y):Math.min(...y);return y.filter(v=>v===e).length===1}});
+  const y=K.map(p=>p[1]),e=mx?Math.max(...y):Math.min(...y),a=K[y.indexOf(e)][0],word=mx?'maximum':'minimum';
+  return{comp:'Représenter',p:`La courbe est le profil de la voie d’escalade. Détermine le <b>${word}</b> de \\(f\\) sur son ensemble de définition, et la valeur de \\(x\\) en laquelle il est atteint.`,fig:kGraph(K),
+    w:wNum([{l:`${word[0].toUpperCase()+word.slice(1)} :`},{l:'atteint en x ='}]),check:v=>eqn(v[0],e)&&eqn(v[1],a)?{ok:true}:eqn(v[0],a)&&eqn(v[1],e)?{ok:false,msg:`Tu as inversé : le ${word} est une valeur de f(x) (axe vertical), il est atteint en une valeur de x (axe horizontal).`}:{ok:false},
+    hint:`Cherche le point le plus ${mx?'haut':'bas'} de la courbe. Son ordonnée = le ${word} ; son abscisse = où il est atteint.`,sol:`Le point le plus ${mx?'haut':'bas'} est \\((${tn(a)}\\,;\\,${tn(e)})\\) : le ${word} de \\(f\\) est \\(${tn(e)}\\), atteint en \\(x=${tn(a)}\\).`}}
+function g3_table(){
+  const mx=Math.random()<.5;let K=randKeys({n:4});const y=K.map(p=>p[1]);
+  if(Math.random()<.45){const D=dirsOf(K),last=K.length-1,e=mx?Math.max(...y.slice(0,last)):Math.min(...y.slice(0,last));if((mx&&D[last-1]==='u'&&e>K[last-1][1])||(!mx&&D[last-1]==='d'&&e<K[last-1][1]))K[last][1]=e}
+  const yy=K.map(p=>p[1]),e=mx?Math.max(...yy):Math.min(...yy),at=K.filter(p=>p[1]===e).map(p=>p[0]),word=mx?'maximum':'minimum';
+  const atT=at.map(x=>`\\(x=${tn(x)}\\)`).join(' et en ');const other=K.find(p=>p[1]!==e);
+  const second=mx?Math.max(...yy.filter(v=>v!==e)):Math.min(...yy.filter(v=>v!==e));const sx=K.find(p=>p[1]===second)[0];
+  const opts=[{h:`Le ${word} est \\(${tn(e)}\\), atteint en ${atT}.`,ok:1},{h:`Le ${word} est \\(${tn(at[0])}\\), atteint en \\(x=${tn(e)}\\).`,why:'Inversion : le maximum ou le minimum se lit sur la ligne f(x), et il est atteint pour une valeur de la ligne x.'},{h:`Le ${word} est \\(${tn(second)}\\), atteint en \\(x=${tn(sx)}\\).`,why:'As-tu bien regardé toutes les valeurs, y compris aux bornes du tableau ?'}];
+  if(at.length>1)opts.push({h:`Le ${word} est \\(${tn(e)}\\), atteint seulement en \\(x=${tn(at[0])}\\).`,why:`La valeur ${nf(e)} apparaît plusieurs fois dans la ligne f(x) !`});for(let z=opts.length-1;z>0;z--)if(opts.findIndex(o=>o.h===opts[z].h)<z)opts.splice(z,1);
+  return{comp:'Chercher',p:`Voici le tableau de variations de \\(f\\). Que peut-on dire du <b>${word}</b> de \\(f\\) ?`,fig:vtK(K),w:wQCM(opts),check:qcmCheck,
+    hint:`Compare <b>toutes</b> les valeurs de la ligne \\(f(x)\\) (même celles aux bornes) et repère la plus ${mx?'grande':'petite'}.`,sol:`La plus ${mx?'grande':'petite'} valeur de la ligne \\(f(x)\\) est \\(${tn(e)}\\), obtenue en ${atT}.`}}
+function g3_vocab(){
+  const a=R(-5,5),M=R(-6,9),v=R(1,3);
+  if(v===1){const mx=Math.random()<.5,w=mx?'maximum':'minimum';return{comp:'Communiquer',p:`Sur \\(\\mathbb R\\), \\(f\\) admet un ${w} égal à \\(${tn(M)}\\), atteint en \\(x=${tn(a)}\\). Quelles sont les coordonnées du point ${mx?'le plus haut':'le plus bas'} de la courbe ?`,fig:'',
+    w:wQCM([{h:T(`(${tn(a)}\\,;\\,${tn(M)})`),ok:1},{h:T(`(${tn(M)}\\,;\\,${tn(a)})`),why:'Dans un point (x ; y), l’abscisse x vient en premier.'},{h:T(`(0\\,;\\,${tn(M)})`),why:`Le ${w} est atteint en ${tx(a)}, pas en 0.`},{h:T(`(${tn(a)}\\,;\\,0)`),why:'L’ordonnée du point, c’est la valeur du ' + w + '.'}].filter((o,i,A)=>A.findIndex(z=>z.h===o.h)===i)),check:qcmCheck,
+    hint:'Un point s’écrit (abscisse ; ordonnée). Le ' + w + ' est une ordonnée, il est atteint en une abscisse.',sol:`\\(f(${tn(a)})=${tn(M)}\\) donc le point est \\((${tn(a)}\\,;\\,${tn(M)})\\).`}}
+  if(v===2){const p=R(-6,a-1),q=R(a+1,9);return{comp:'Communiquer',p:`« Sur ${T(iv(p,q))}, \\(f\\) admet un maximum égal à \\(${tn(M)}\\) atteint en \\(${tn(a)}\\) ». Cela signifie :`,fig:'',
+    w:wQCM([{h:`\\(f(${tn(a)})=${tn(M)}\\) et \\(f(x)\\leqslant ${tn(M)}\\) pour tout \\(x\\) de ${T(iv(p,q))}`,ok:1},{h:`\\(f(${tn(M)})=${tn(a)}\\) et \\(f(x)\\leqslant ${tn(a)}\\) pour tout \\(x\\)`,why:'Tu as inversé x et f(x).'},{h:`\\(f(${tn(a)})=${tn(M)}\\) et \\(f(x)\\geqslant ${tn(M)}\\) pour tout \\(x\\) de ${T(iv(p,q))}`,why:'Ça, c’est la définition d’un minimum.'},{h:`\\(f(${tn(a)})=${tn(M)}\\), sans autre condition`,why:'Il faut aussi que toutes les autres images soient plus petites.'}]),check:qcmCheck,
+    hint:'Relis la définition : il faut une égalité ET une inégalité pour tout x.',sol:`Maximum \\(${tn(M)}\\) atteint en \\(${tn(a)}\\) : \\(f(${tn(a)})=${tn(M)}\\) et \\(f(x)\\leqslant${tn(M)}\\) pour tout \\(x\\in${iv(p,q)}\\).`}}
+  return{comp:'Représenter',p:`Le sommet de la falaise est le point \\(S(${tn(a)}\\,;\\,${tn(M)})\\), point le plus haut de la courbe de \\(f\\). Quel est le maximum de \\(f\\) ?`,fig:'',w:wNum([{l:'Maximum :'}]),check:v=>eqn(v[0],M)?{ok:true}:eqn(v[0],a)?{ok:false,msg:'Ça, c’est l’abscisse du sommet : le maximum est une valeur de f(x).'}:{ok:false},
+    hint:'Le maximum est l’ordonnée du point le plus haut (le 2e nombre du couple).',sol:`Le maximum est \\(${tn(M)}\\) (atteint en \\(x=${tn(a)}\\)).`}}
+const sq=h=>h>0?`(x-${h})^2`:`(x+${-h})^2`;
+function poly(a,b,c){let s=a===1?'x^2':a===-1?'-x^2':a+'x^2';if(b)s+=(b>0?'+':'-')+(Math.abs(b)===1?'':Math.abs(b))+'x';if(c)s+=(c>0?'+':'-')+Math.abs(c);return s}
+const sgnN=n=>(n>=0?'+':'-')+Math.abs(n);
+function g3_calc(){
+  let h;do{h=R(-5,5)}while(!h);const k=R(-9,9),v=R(1,4),fx=poly(1,-2*h,h*h+k);
+  if(v===1)return{comp:'Calculer',p:`Soit \\(f(x)=${fx}\\) sur \\(\\mathbb R\\). On admet que \\(f(x)=${sq(h)}${sgnN(k)}\\). Détermine le minimum de \\(f\\) et la valeur de \\(x\\) où il est atteint.`,fig:'',
+    w:wNum([{l:'Minimum :'},{l:'atteint en x ='}]),check:v=>eqn(v[0],k)&&eqn(v[1],h)?{ok:true}:eqn(v[0],k)&&eqn(v[1],-h)?{ok:false,msg:`Le minimum est bon ! Mais \\(${sq(h)}=0\\) quand \\(x=${tn(h)}\\) : attention au signe.`}:{ok:false},
+    hint:`Un carré est toujours positif : \\(${sq(h)}\\geqslant 0\\). Quand vaut-il 0 ? Que vaut alors \\(f(x)\\) ?`,sol:`\\(${sq(h)}\\geqslant0\\) donc \\(f(x)\\geqslant${tn(k)}\\), et \\(f(${tn(h)})=0${sgnN(k)}=${tn(k)}\\). Minimum \\(${tn(k)}\\) atteint en \\(x=${tn(h)}\\).`};
+  if(v===2){const opts=[{h:T(fx),ok:1},{h:T(poly(1,2*h,h*h+k)),why:'Erreur de signe : (a − b)² = a² − 2ab + b².'},{h:T(poly(1,-h,h*h+k)),why:'N’oublie pas le double produit : 2 × x × '+Math.abs(h)+'.'},{h:T(poly(1,-2*h,k-h*h)),why:'b² est toujours positif dans l’identité remarquable.'}];
+    return{comp:'Calculer',p:`Développe et réduis \\(${sq(h)}${sgnN(k)}\\).`,fig:'',w:wQCM(opts.filter((o,i,A)=>A.findIndex(z=>z.h===o.h)===i)),check:qcmCheck,hint:'Identités remarquables : \\((a-b)^2=a^2-2ab+b^2\\) et \\((a+b)^2=a^2+2ab+b^2\\).',sol:`\\(${sq(h)}=${poly(1,-2*h,h*h)}\\), puis on ajoute \\(${tn(k)}\\) : \\(${fx}\\).`}}
+  if(v===3)return{comp:'Raisonner',p:`Pour tout réel \\(x\\), \\(f(x)=${sq(h)}${sgnN(k)}\\). Pourquoi a-t-on \\(f(x)\\geqslant ${tn(k)}\\) pour tout réel \\(x\\) ?`,fig:'',
+    w:wQCM([{h:`Car \\(${sq(h)}\\geqslant0\\) : un carré est toujours positif`,ok:1},{h:`Car \\(f(${tn(h)})=${tn(k)}\\)`,why:'Une seule valeur ne prouve rien pour TOUS les x.'},{h:'Car \\(f\\) est croissante',why:'On ne connaît pas les variations, et ce ne serait pas suffisant.'},{h:`Car \\(x^2\\geqslant 0\\) donc \\(f(x)\\geqslant 0\\)`,why:`On veut montrer \\(f(x)\\geqslant ${tn(k)}\\), et ce raisonnement est faux.`}]),check:qcmCheck,
+    hint:'Quel est le signe d’un carré ?',sol:`\\(${sq(h)}\\geqslant0\\), donc en ajoutant \\(${tn(k)}\\) des deux côtés : \\(f(x)\\geqslant${tn(k)}\\).`};
+  const a=pick([1,2]);let x0;do{x0=R(-4,4)}while(!x0);const b=a*x0,K=R(-3,12);const inner=`${a===1?'':a}x${b>0?'-'+b:'+'+(-b)}`;
+  return{comp:'Calculer',p:`Soit \\(g(x)=${K}-(${inner})^2\\) sur \\(\\mathbb R\\). \\(g\\) admet un <b>maximum</b> : donne sa valeur et la valeur de \\(x\\) où il est atteint.`,fig:'',w:wNum([{l:'Maximum :'},{l:'atteint en x ='}]),check:numCheck([K,x0]),
+    hint:`\\((${inner})^2\\geqslant0\\), donc on <b>enlève</b> toujours un nombre positif à ${tx(K)}. Pour quelle valeur de \\(x\\) enlève-t-on 0 ?`,sol:`\\((${inner})^2\\geqslant 0\\) donc \\(g(x)\\leqslant ${K}\\) ; et \\(${inner}=0\\) pour \\(x=${tn(x0)}\\) : maximum \\(${K}\\) atteint en \\(x=${tn(x0)}\\).`}}
+function g3_opti(){
+  if(Math.random()<.5){const Lg=pick([24,32,40,48,60]),xm=Lg/4,Am=Lg*Lg/8,v=R(1,3);
+    const ctx=`Barry veut un enclos rectangulaire pour les chiens de traîneau, contre le mur du chalet, avec ${Lg} m de grillage (pas de grillage le long du mur). Si \\(x\\) est la largeur (en m), le grand côté mesure \\(${Lg}-2x\\) et l’aire est \\(A(x)=x(${Lg}-2x)=${Am}-2(x-${xm})^2\\).`;
+    if(v===1)return{comp:'Modéliser',p:ctx+' Quelle est l’aire maximale et pour quelle largeur ?',fig:'',w:wNum([{l:'Aire max (m²) :'},{l:'largeur x (m) ='}]),check:numCheck([Am,xm]),hint:`\\((x-${xm})^2\\geqslant0\\), donc \\(A(x)\\leqslant ${Am}\\). Pour quelle valeur de \\(x\\) a-t-on l’égalité ?`,sol:`\\(A(x)\\leqslant${Am}\\) et \\(A(${xm})=${Am}\\) : aire maximale ${Am} m² pour une largeur de ${xm} m (et un grand côté de ${Lg/2} m).`};
+    if(v===2)return{comp:'Modéliser',p:ctx+' Entre quelles valeurs la largeur \\(x\\) peut-elle varier ?',fig:'',w:wNum([{l:'x au minimum :'},{l:'x au maximum :'}]),check:numCheck([0,Lg/2]),hint:`Une longueur est positive : \\(x\\geqslant0\\) et \\(${Lg}-2x\\geqslant0\\).`,sol:`\\(x\\geqslant 0\\) et \\(${Lg}-2x\\geqslant0\\) donc \\(x\\leqslant${Lg/2}\\) : \\(x\\in[0\\,;\\,${Lg/2}]\\).`};
+    const t=R(1,xm*2-1);return{comp:'Calculer',p:ctx+` Calcule l’aire pour une largeur de ${t} m.`,fig:'',w:wNum([{l:`A(${t}) =`}]),check:numCheck([t*(Lg-2*t)]),hint:`Remplace \\(x\\) par ${t} dans \\(x(${Lg}-2x)\\).`,sol:`\\(A(${t})=${t}\\times(${Lg}-${2*t})=${t*(Lg-2*t)}\\) m².`}}
+  const xs=[0,R(2,4),R(5,7),R(8,10),12],mx=Math.random()<.5;let ys,e,g=0;do{const s=pick([1,-1]);ys=[R(2,4)];for(let i=1;i<5;i++)ys.push(ys[i-1]+(i%2?s:-s)*R(1,3));e=mx?Math.max(...ys):Math.min(...ys)}while((ys.some(y=>y<1||y>7)||ys.filter(y=>y===e).length>1)&&++g<500);
+  const K=xs.map((x,i)=>[x,ys[i]]),at=K.find(p=>p[1]===e)[0];
+  return{comp:'Modéliser',p:`Un capteur mesure la température \\(T(t)\\) (en °C) dans le chalet pendant une journée (\\(t\\) en heures, \\(t=0\\) : minuit). Quelle est la température <b>${mx?'maximale':'minimale'}</b>, et à quelle heure ?`,
+    fig:graph({xmin:0,xmax:12.5,ymin:0,ymax:8,frame:1,curves:[{keys:K}],dots:[K[0],K[4]],xname:'t (h)',yname:'T (°C)',xfmt:x=>String(2*x),yfmt:y=>String(4*y),xlab:1,ylab:1}),
+    w:wNum([{l:'Température (°C) :'},{l:'à t ='}]),check:v=>eqn(v[0],4*e)&&eqn(v[1],2*at)?{ok:true}:eqn(v[0],2*at)&&eqn(v[1],4*e)?{ok:false,msg:'Inversion : la température se lit sur l’axe vertical, l’heure sur l’axe horizontal.'}:{ok:false,msg:'Attention aux graduations : un carreau = 2 h horizontalement et 4 °C verticalement.'},
+    hint:`Cherche le point le plus ${mx?'haut':'bas'} de la courbe, puis lis ses coordonnées en tenant compte des graduations.`,sol:`Le point le plus ${mx?'haut':'bas'} a pour coordonnées \\((${2*at}\\,;\\,${4*e})\\) : ${4*e} °C à ${2*at} h.`}}
+
+/* =========================================================
+   MONDE 4 : taux d’accroissement, fonctions affines
+   ========================================================= */
+const linStr=(m,p)=>{let s=m===1?'x':m===-1?'-x':tn(m)+'x';if(p)s+=(p>0?'+':'-')+tn(Math.abs(p));return s};
+function g4_taux(){
+  const m=pick([-3,-2,-1.5,-1,-0.5,0.5,1,1.5,2,3]),half=m%1!==0;let a=R(-5,2),b=a+R(1,4);if(half){a=2*R(-3,1);b=a+2*R(1,2)}const p=R(-5,5),fa=m*a+p,fb=m*b+p,pts=Math.random()<.5;
+  return{comp:'Calculer',p:pts?`Sur la ligne du télésiège, les pylônes sont aux points \\(A(${tn(a)}\\,;\\,${tn(fa)})\\) et \\(B(${tn(b)}\\,;\\,${tn(fb)})\\) de la droite d’une fonction affine \\(f\\). Calcule le taux d’accroissement de \\(f\\) entre \\(${tn(a)}\\) et \\(${tn(b)}\\).`:`\\(f\\) est une fonction affine avec \\(f(${tn(a)})=${tn(fa)}\\) et \\(f(${tn(b)})=${tn(fb)}\\). Calcule le taux d’accroissement \\(m\\) de \\(f\\) entre \\(${tn(a)}\\) et \\(${tn(b)}\\).`,fig:'',
+    w:wNum([{l:'m ='}]),check:v=>eqn(v[0],m)?{ok:true}:eqn(v[0],-m)?{ok:false,msg:'Presque ! Problème de signe : mets des parenthèses autour des nombres négatifs et fais bien « f(b) − f(a) » ET « b − a » dans le même ordre.'}:eqn(v[0],1/m)?{ok:false,msg:'Tu as inversé la fraction : c’est (différence des images) / (différence des x).'}:{ok:false},
+    hint:`\\(m=\\dfrac{f(b)-f(a)}{b-a}=\\dfrac{${tn(fb)}-${pn(fa)}}{${tn(b)}-${pn(a)}}\\)`,sol:`\\(m=\\dfrac{${tn(fb)}-${pn(fa)}}{${tn(b)}-${pn(a)}}=\\dfrac{${tn(fb-fa)}}{${tn(b-a)}}=${tn(m)}\\).`}}
+function g4_sens(){
+  const v=R(1,6);let ex,m,dev='';
+  if(v===1){m=pick([-4,-3,-2,-1,1,2,3,5]);const p=R(-6,6);ex=linStr(m,p)}
+  else if(v===2){m=pick([-3,-2,-1,2,4]);const p=R(1,9);ex=`${p}${m>0?'+':'-'}${Math.abs(m)===1?'':Math.abs(m)}x`}
+  else if(v===3){const q=R(2,5),s=pick([1,-1]);m=s/q;ex=`${s<0?'-':''}\\dfrac{x}{${q}}${sgnN(R(-5,5)||1)}`}
+  else if(v===4){const c=R(1,5),d=Math.random()<.2?2*c:R(1,9);m=2*c-d;ex=`(x+${c})^2-x(x+${d})`;dev=`\\(x^2+${2*c}x+${c*c}-x^2-${d}x=${m?linStr(m,c*c):c*c}\\)`}
+  else if(v===5){const c=R(1,5);let d;do{d=R(-4,4)}while(!d);m=-2*d;ex=`(${c}-x)(${c}+x)+${sq(d)}`;dev=`\\(${c*c}-x^2+x^2${d>0?'-':'+'}${Math.abs(2*d)}x+${d*d}=${linStr(m,c*c+d*d)}\\)`}
+  else{let c;do{c=R(-3,3)}while(!c);m=4*c;ex=`(2x-1)(2x+1)-(2x${c>0?'-'+c:'+'+(-c)})^2`;dev=`\\(4x^2-1-(4x^2${c>0?'-':'+'}${Math.abs(4*c)}x+${c*c})=${linStr(m,-1-c*c)}\\)`}
+  let mT=tn(m);if(v===3)mT=(m<0?'-':'')+'\\dfrac{1}{'+Math.round(Math.abs(1/m))+'}';const ans=m>0?'u':m<0?'d':'c';const H={u:L`croissante sur \(\mathbb R\) car \(m\gt 0\)`,d:L`décroissante sur \(\mathbb R\) car \(m\lt 0\)`,c:L`constante sur \(\mathbb R\) car \(m=0\)`};
+  const opts=['u','d','c'].map(k=>({h:H[k],ok:k===ans,why:'Repère bien le coefficient m devant x (avec son signe).'}));if(dev)opts.push({h:'On ne peut pas savoir : ce n’est pas une fonction affine',why:'Développe et réduis : les x² disparaissent !'});
+  return{comp:dev?'Raisonner':'Calculer',p:`Au télésiège, \\(f\\) est définie sur \\(\\mathbb R\\) par \\(f(x)=${ex}\\). Quel est le sens de variation de \\(f\\) ?`,fig:'',w:wQCM(opts,{keep:1}),check:qcmCheck,
+    hint:dev?'Expression déguisée : développe chaque morceau avec les identités remarquables, puis réduis.':'Écris f(x) sous la forme mx + p : quel est le nombre devant x ?',sol:`${dev?dev+'. ':''}Le coefficient directeur est \\(m=${mT}\\) : \\(f\\) est ${dw(ans)}.`}}
+function g4_read(){
+  const m=pick([-2,-1,-0.5,0.5,1,2]),p=R(-3,3);
+  return{comp:'Représenter',p:'La droite représente une fonction affine \\(f(x)=mx+p\\) (le câble du télésiège). Lis l’ordonnée à l’origine \\(p\\) et le coefficient directeur \\(m\\).',
+    fig:graph({xmin:-5,xmax:5,ymin:-6,ymax:6,curves:[{fn:x=>m*x+p,a:-5,b:5,cls:'cv2'}]}),w:wNum([{l:'p ='},{l:'m ='}]),
+    check:v=>eqn(v[0],p)&&eqn(v[1],m)?{ok:true}:eqn(v[0],p)?{ok:false,msg:'p est bon ! Pour m : pars d’un point de la droite, avance de 1 vers la droite, de combien monte-t-on (ou descend-on) ?'}:{ok:false,msg:'p se lit là où la droite coupe l’axe vertical (en x = 0).'},
+    hint:'p : où la droite coupe l’axe des ordonnées. m : quand x augmente de 1, de combien change y ? (négatif si ça descend)',sol:`La droite coupe l’axe vertical en \\(${tn(p)}\\) donc \\(p=${tn(p)}\\). Quand \\(x\\) augmente de 1, \\(y\\) ${m>0?'augmente':'diminue'} de \\(${tn(Math.abs(m))}\\) : \\(m=${tn(m)}\\). Donc \\(f(x)=${linStr(m,p)}\\).`}}
+function g4_expr(){
+  const m=pick([-3,-2,-1,1,2,3,4]),p=R(-6,6),a=R(-4,1),b=a+R(2,4),fa=m*a+p,fb=m*b+p;
+  return{comp:'Calculer',p:`\\(f\\) est affine avec \\(f(${tn(a)})=${tn(fa)}\\) et \\(f(${tn(b)})=${tn(fb)}\\). Détermine \\(m\\) et \\(p\\) tels que \\(f(x)=mx+p\\).`,fig:'',
+    w:wNum([{l:'m ='},{l:'p ='}]),check:v=>eqn(v[0],m)&&eqn(v[1],p)?{ok:true}:eqn(v[0],m)?{ok:false,msg:`\\(m\\) est bon ! Pour \\(p\\) : remplace dans \\(f(${tn(a)})=${tn(fa)}\\), soit \\(${tn(m)}\\times${pn(a)}+p=${tn(fa)}\\).`}:{ok:false},
+    hint:'1) m = (f(b) − f(a)) / (b − a). 2) Remplace x par a dans mx + p = f(a) pour trouver p.',sol:`\\(m=\\dfrac{${tn(fb)}-${pn(fa)}}{${tn(b)}-${pn(a)}}=${tn(m)}\\). Puis \\(${tn(m)}\\times${pn(a)}+p=${tn(fa)}\\) donc \\(p=${tn(p)}\\) : \\(f(x)=${linStr(m,p)}\\).`}}
+function g4_signe(){
+  const m=pick([-3,-2,-1,1,2,3,0.5,-0.5]);let r=R(-4,4);if(m%1)r=2*R(-2,2);const p=-m*r,ex=linStr(m,p||0);
+  if(Math.random()<.5){const sl=m>0?'-':'+',sr=m>0?'+':'-';const opts=[{h:signTable(r,sl,sr),ok:1},{h:signTable(r,sr,sl),why:`Signe de m : ${m>0?'m > 0 donc la droite monte : « − puis + ».':'m < 0 donc la droite descend : « + puis − ».'}`}];if(r!==0)opts.push({h:signTable(-r,sl,sr),why:'Résous bien f(x) = 0 : attention au signe de la solution.'});if(p!==r&&p!==-r)opts.push({h:signTable(p,sl,sr),why:'p est l’ordonnée à l’origine, pas la valeur qui annule f.'});
+    return{comp:'Représenter',p:`Quel est le tableau de signes de \\(f(x)=${ex}\\) ?`,fig:'',w:wQCM(opts,{cols:2}),check:qcmCheck,hint:'1) Résous f(x) = 0. 2) Si m > 0, f est négative puis positive ; si m < 0, positive puis négative.',sol:`\\(f(x)=0\\iff x=${tn(r)}\\), et \\(m=${tn(m)}${m>0?'\\gt ':'\\lt '}0\\).`+signTable(r,sl,sr)}}
+  const want=pick(['\\geqslant ','\\gt ','\\leqslant ','\\lt ']),big=want==='\\geqslant '||want==='\\gt ',strict=want==='\\gt '||want==='\\lt ';const right=(m>0)===big;
+  const A=right?{a:r,b:Infinity,lo:strict?']':'[',hi:'['}:{a:-Infinity,b:r,lo:']',hi:strict?'[':']'};
+  return{comp:'Raisonner',p:`Soit \\(f(x)=${ex}\\). Donne l’ensemble des \\(x\\) tels que \\(f(x)${want}0\\).`,fig:'',w:wIv(),check:ivCheck(A),hint:`f(x) = 0 pour x = ${nf(r)}. Puis : m ${m>0?'> 0, f est négative puis positive':'< 0, f est positive puis négative'}.`,sol:`\\(f(x)${want}0\\iff x\\in${iv(A.a,A.b,A.lo,A.hi)}\\).`}}
+function g4_ctx(){
+  const a=pick([10,12,15,20,24,30]),b=R(4,8),divs=[2,3,4,5,6].filter(k=>a%k===0),k=pick(divs),c=b+k,x0=a/k,v=R(1,4);
+  const ctx=`Location de skis. Formule Abonné : ${a} € d’abonnement puis ${b} € par jour. Formule Liberté : ${c} € par jour. Pour \\(x\\) jours, on note \\(f(x)=${b}x+${a}\\) (Abonné) et \\(g(x)=${c}x\\) (Liberté).`;
+  if(v===1)return{comp:'Modéliser',p:ctx+' Que représente le taux d’accroissement de \\(f\\) ?',fig:'',w:wQCM([{h:`Le prix de chaque jour supplémentaire : ${b} €`,ok:1},{h:`Le prix de l’abonnement : ${a} €`,why:`${a} est l’ordonnée à l’origine p = f(0) : le prix pour 0 jour.`},{h:'Le prix total pour x jours',why:'Ça, c’est f(x).'},{h:'Le nombre de jours de location',why:'Le nombre de jours, c’est x.'}]),check:qcmCheck,hint:'Le taux d’accroissement est m : de combien augmente f(x) quand x augmente de 1 ?',sol:`\\(m=${b}\\) : chaque jour de plus coûte ${b} €.`};
+  if(v===2){const n=R(3,12);return{comp:'Calculer',p:ctx+` Combien coûte la formule Abonné pour ${n} jours ?`,fig:'',w:wNum([{l:`f(${n}) =`}]),check:numCheck([b*n+a]),hint:`Remplace x par ${n} : \\(f(${n})=${b}\\times${n}+${a}\\).`,sol:`\\(f(${n})=${b}\\times${n}+${a}=${b*n+a}\\) €.`}}
+  if(v===3)return{comp:'Chercher',p:ctx+' Pour combien de jours les deux formules coûtent-elles le même prix ?',fig:'',w:wNum([{l:'x ='}]),check:numCheck([x0]),hint:`Résous \\(${b}x+${a}=${c}x\\).`,sol:`\\(${b}x+${a}=${c}x\\iff ${a}=${k}x\\iff x=${x0}\\) jours.`};
+  return{comp:'Raisonner',p:ctx+` On pose \\(d(x)=f(x)-g(x)=${a}-${k}x\\). Quel est le sens de variation de \\(d\\) ?`,fig:'',w:wQCM([{h:`décroissante car \\(m=-${k}\\lt 0\\)`,ok:1},{h:`croissante car \\(m=${a}\\gt0\\)`,why:`${a} est p, pas m : m est le nombre devant x.`},{h:`croissante car \\(m=${k}\\gt0\\)`,why:'Attention au signe devant x.'}]),check:qcmCheck,hint:'Écris d(x) sous la forme mx + p.',sol:`\\(d(x)=-${k}x+${a}\\), \\(m=-${k}\\lt0\\) : \\(d\\) est décroissante (la formule Abonné devient de plus en plus intéressante).`}}
+
+/* =========================================================
+   MONDE 5 : fonctions de référence
+   ========================================================= */
+const REF={carre:{t:'x\\mapsto x^2',f:x=>x*x,a:-3,b:3},inv:{t:'x\\mapsto \\dfrac1x',f:x=>1/x,a:-5,b:5},rac:{t:'x\\mapsto\\sqrt x',f:x=>Math.sqrt(x),a:0,b:5},cube:{t:'x\\mapsto x^3',f:x=>x*x*x,a:-2,b:2},abs:{t:'x\\mapsto |x|',f:x=>Math.abs(x),a:-5,b:5}};
+function g5_know(){
+  const v=R(1,2);
+  if(v===1){const k=pick(Object.keys(REF));const r=REF[k];return{comp:'Représenter',p:'De quelle fonction de référence voici la courbe ?',fig:graph({xmin:-4,xmax:4,ymin:-4,ymax:5,curves:[{fn:r.f,a:k==='rac'?0:-4,b:4}]}),
+    w:wQCM(Object.keys(REF).map(z=>({h:T(REF[z].t),ok:z===k,why:'Repère des points simples : que vaut y en x = 1 ? en x = −1 ? en x = 0 ?'})),{cols:2}),check:qcmCheck,hint:'Pense à tes images mentales : parabole (carré), hyperbole (inverse), demi-branche (racine), « S » (cube), « V » (valeur absolue).',sol:`C’est la courbe de \\(${r.t}\\).`}}
+  const Q=pick([['Quelle fonction est croissante sur tout \\(\\mathbb R\\) ?','cube'],['Quelle fonction n’est pas définie en 0 ?','inv'],['Quelle fonction n’est définie que pour \\(x\\geqslant 0\\) ?','rac'],['Quelle fonction n’a ni minimum ni maximum et est décroissante sur \\(]0\\,;\\,+\\infty[\\) ?','inv'],['Quelle fonction donne la distance entre \\(x\\) et 0 ?','abs']]);
+  return{comp:'Chercher',p:Q[0],fig:'',w:wQCM(Object.keys(REF).map(z=>({h:T(REF[z].t),ok:z===Q[1],why:'Relis la fiche des fonctions de référence (bouton Aide).'})),{cols:2}),check:qcmCheck,hint:'Visualise chaque courbe : est-elle définie partout ? monte-t-elle tout le temps ?',sol:`Réponse : \\(${REF[Q[1]].t}\\).`}}
+function gCmp(kind){
+  let u,v,tf,mono,I;const dec=()=>R(1,9)/100;
+  if(kind==='carre'){const c=R(1,3);
+    if(c===3){u=-R(2,6);do{v=R(1,6)}while(v===-u);tf=x=>`${pn(x)}^2`;mono=null}
+    else{u=R(11,49)/10;v=+(u+dec()).toFixed(2);if(c===1){u=-u;v=-v}tf=x=>`${pn(x)}^2`;mono=c===1?{d:'décroissante',I:'\\left]-\\infty\\,;\\,0\\right]'}:{d:'croissante',I:'\\left[0\\,;\\,+\\infty\\right['}}}
+  else if(kind==='inv'){u=pick([R(5,30)/10,R(2,9)]);v=+(u+pick([dec(),.5,1])).toFixed(2);const neg=Math.random()<.4;if(neg){u=-u;v=-v}tf=x=>`\\dfrac{1}{${tn(x)}}`;mono={d:'décroissante',I:neg?'\\left]-\\infty\\,;\\,0\\right[':'\\left]0\\,;\\,+\\infty\\right['}}
+  else if(kind==='rac'){u=R(2,30);v=+(u+pick([dec()*10,.5,1])).toFixed(2);tf=x=>`\\sqrt{${tn(x)}}`;mono={d:'croissante',I:'\\left[0\\,;\\,+\\infty\\right['}}
+  else{u=pick([1,-1])*R(11,29)/10;v=+(u+dec()).toFixed(2);tf=x=>`${pn(x)}^3`;mono={d:'croissante',I:'\\mathbb R'}}
+  if(Math.random()<.5)[u,v]=[v,u];
+  const f=kind==='carre'?x=>x*x:kind==='inv'?x=>1/x:kind==='rac'?Math.sqrt:x=>x*x*x;const r=rel(f(u),f(v)),name={carre:'carré',inv:'inverse',rac:'racine carrée',cube:'cube'}[kind];
+  const A=`${tf(u)}${r}${tf(v)}`,B=`${tf(u)}${opp(r)}${tf(v)}`;let ok,ds;
+  if(mono){const why=`la fonction ${name} est ${mono.d} sur \\(${mono.I}\\) et \\(${tn(u)}${rel(u,v)}${tn(v)}\\)`;
+    ok={h:`\\(${A}\\) car ${why}`,ok:1};ds=[{h:`\\(${B}\\) car ${why}`,why:mono.d==='croissante'?'Une fonction croissante conserve l’ordre.':'Une fonction décroissante inverse l’ordre !'},{h:`\\(${tf(u)}${rel(u,v)}${tf(v)}\\) car \\(${tn(u)}${rel(u,v)}${tn(v)}\\)`,why:'Il faut citer le sens de variation de la fonction sur un intervalle contenant les deux nombres.'},{h:`\\(${A}\\) car la fonction ${name} est ${mono.d==='croissante'?'décroissante':'croissante'} sur \\(${mono.I}\\)`,why:`Le signe est bon mais la justification est fausse : relis les variations de la fonction ${name}.`}].filter(o=>o.h!==ok.h)}
+  else{ok={h:`\\(${A}\\) car \\(${tf(u)}=${u*u}\\) et \\(${tf(v)}=${v*v}\\)`,ok:1};ds=[{h:`\\(${tf(u)}${rel(u,v)}${tf(v)}\\) car \\(${tn(u)}${rel(u,v)}${tn(v)}\\) et la fonction carré est croissante`,why:'Les deux nombres ne sont pas du même côté de 0 : la fonction carré n’est pas monotone sur un intervalle qui les contient.'},{h:`\\(${B}\\) car la fonction carré est décroissante sur \\(${iv(-Infinity,0,']',']')}\\)`,why:'Un des nombres est positif : on ne peut pas utiliser cet intervalle. Ici, calcule !'}].filter(o=>o.h!==ok.h)}
+  return{comp:'Communiquer',p:`Porte de slalom : compare <b>sans calculatrice</b> \\(${tf(u)}\\) et \\(${tf(v)}\\). Choisis la réponse correctement justifiée.`,fig:'',w:wQCM([ok,...ds]),check:qcmCheck,
+    hint:mono?`1) Quelle fonction ? 2) Les deux nombres sont-ils dans un intervalle où elle est monotone ? 3) Croissante : même ordre ; décroissante : ordre inversé.`:'Les deux nombres ne sont pas du même côté de 0 : ici, le plus simple est de calculer.',sol:mono?`La fonction ${name} est ${mono.d} sur \\(${mono.I}\\), et \\(${tn(u)}${rel(u,v)}${tn(v)}\\), donc \\(${A}\\).`:`\\(${tf(u)}=${u*u}\\) et \\(${tf(v)}=${v*v}\\) donc \\(${A}\\).`}}
+const g5_carre=()=>gCmp('carre'),g5_autres=()=>gCmp(pick(['inv','rac','cube','inv']));
+function g5_enc(){
+  const v=R(1,4);let p,q,lo,hi,fx,hint,sol,msg;
+  if(v===1){const c=R(1,3);if(c===1){q=-R(1,3);p=q-R(1,3)}else if(c===2){p=R(0,2);q=p+R(1,3)}else{p=-R(1,4);q=R(1,4)}fx='x^2';lo=c===3?0:Math.min(p*p,q*q);hi=Math.max(p*p,q*q);hint=c===3?'0 est dans l’intervalle : la fonction carré y change de sens ! Trace l’allure de la parabole.':`La fonction carré est ${c===1?'décroissante':'croissante'} sur cet intervalle.`;if(c===3)msg=`Attention : 0 est dans l’intervalle, et \\(0^2=0\\) est la plus petite valeur possible de \\(x^2\\).`}
+  else if(v===2){p=R(1,4);q=p+R(1,4);fx='\\dfrac1x';lo=1/q;hi=1/p;hint='La fonction inverse est décroissante sur ]0 ; +∞[ : l’ordre s’inverse ! Tu peux répondre avec des fractions (ex. 1/5).'}
+  else if(v===3){const a=R(0,3),b=a+R(1,3);p=a*a;q=b*b;fx='\\sqrt x';lo=a;hi=b;hint='La fonction racine carrée est croissante sur [0 ; +∞[ : l’ordre est conservé.'}
+  else{p=-R(1,5);q=R(1,5);fx='|x|';lo=0;hi=Math.max(-p,q);hint='|x| est la distance entre x et 0. Quel nombre de l’intervalle est le plus proche de 0 ? le plus loin ?';msg='Attention : 0 est dans l’intervalle et |0| = 0.'}
+  return{comp:'Calculer',p:`Pour \\(x\\in${iv(p,q)}\\), donne le meilleur encadrement : \\(\\ldots\\leqslant ${fx}\\leqslant\\ldots\\)`,fig:'',w:wNum([{l:'Plus petite valeur :'},{l:'Plus grande valeur :'}]),
+    check:x=>eqn(x[0],lo,5e-3)&&eqn(x[1],hi,5e-3)?{ok:true}:eqn(x[0],hi,5e-3)&&eqn(x[1],lo,5e-3)?{ok:false,msg:'Les deux valeurs sont bonnes mais inversées.'}:(msg&&eqn(x[1],hi,1e-3))?{ok:false,msg}:{ok:false},
+    hint,sol:v===2?`La fonction inverse est décroissante sur \\(]0\\,;\\,+\\infty[\\) : \\(${p}\\leqslant x\\leqslant ${q}\\) donne \\(\\dfrac1{${q}}\\leqslant\\dfrac1x\\leqslant${p===1?'1':'\\dfrac1{'+p+'}'}\\).`:`\\(${tn(lo)}\\leqslant ${fx}\\leqslant ${tn(hi)}\\)`}}
+function g5_abs(){
+  const v=R(1,4);
+  if(v===1){const a=R(-9,9),b=R(-9,9);return{comp:'Calculer',p:`Calcule \\(|${tn(a)}-${pn(b)}|\\).`,fig:'',w:wNum([{l:'Résultat :'}]),check:v=>eqn(v[0],Math.abs(a-b))?{ok:true}:eqn(v[0],a-b)?{ok:false,msg:'Une valeur absolue est toujours positive (c’est une distance).'}:{ok:false},hint:'Calcule d’abord ce qu’il y a dans les barres, puis enlève le signe moins s’il y en a un.',sol:`\\(${tn(a)}-${pn(b)}=${tn(a-b)}\\) donc \\(|${tn(a)}-${pn(b)}|=${Math.abs(a-b)}\\).`}}
+  if(v===2){const c=R(1,9);return{comp:'Raisonner',p:`Résous l’équation \\(|x|=${c}\\).`,fig:'',w:wQCM([{h:T(`x=${c}\\text{ ou }x=-${c}`),ok:1},{h:T(`x=${c}`),why:'Il y a deux nombres à la distance '+c+' de 0 !'},{h:T(`x=-${c}`),why:'Il y a deux nombres à la distance '+c+' de 0 !'},{h:'Pas de solution',why:'Une distance peut tout à fait valoir '+c+'.'}]),check:qcmCheck,hint:`|x| = distance entre x et 0. Quels nombres sont à la distance ${c} de 0 sur la droite graduée ?`,sol:`Les nombres à distance ${c} de 0 sont \\(${c}\\) et \\(-${c}\\).`}}
+  if(v===3){const c=R(1,8);return{comp:'Représenter',p:`Donne l’ensemble des solutions de \\(|x|\\leqslant ${c}\\) sous forme d’intervalle.`,fig:'',w:wIv(),check:ivCheck({a:-c,b:c,lo:'[',hi:']'}),hint:`Les nombres à une distance de 0 inférieure ou égale à ${c} : de combien à combien ?`,sol:`\\(|x|\\leqslant${c}\\iff -${c}\\leqslant x\\leqslant ${c}\\iff x\\in[-${c}\\,;\\,${c}]\\).`}}
+  let a;do{a=R(-5,5)}while(!a);return{comp:'Chercher',p:`Soit \\(g(x)=|x${a>0?'-'+a:'+'+(-a)}|\\). En pensant à une distance, donne le minimum de \\(g\\) et la valeur de \\(x\\) où il est atteint.`,fig:'',w:wNum([{l:'Minimum :'},{l:'atteint en x ='}]),
+    check:v=>eqn(v[0],0)&&eqn(v[1],a)?{ok:true}:eqn(v[0],0)&&eqn(v[1],-a)?{ok:false,msg:`Le minimum est bon ! \\(|x${a>0?'-'+a:'+'+(-a)}|\\) est la distance entre \\(x\\) et \\(${a}\\) : elle est nulle quand \\(x=${a}\\).`}:{ok:false},hint:`\\(|x-a|\\) est la distance entre \\(x\\) et \\(a\\). Quelle est la plus petite distance possible ?`,sol:`\\(g(x)\\) est la distance entre \\(x\\) et \\(${a}\\) : elle vaut au minimum 0, quand \\(x=${a}\\).`}}
+function g5_ord(){
+  const t=pick([0.3,0.5,0.6,0.8,0.9,1.2,1.5,2,4]),s=tn(t);
+  const it=[{id:'sq',h:T(`${s}^2`),v:t*t},{id:'t',h:T(s),v:t},{id:'r',h:T(`\\sqrt{${s}}`),v:Math.sqrt(t)},{id:'i',h:T(`\\dfrac{1}{${s}}`),v:1/t}];
+  const good=it.slice().sort((a,b)=>a.v-b.v).map(x=>x.id);
+  return{comp:'Raisonner',p:`Dernier slalom : range ces nombres dans l’ordre croissant, sans calculatrice.`,fig:'',w:wOrd(it),check:v=>({ok:v.join()===good.join()}),
+    hint:t<1?`\\(${s}\\) est entre 0 et 1 : multiplier par \\(${s}\\) rend plus petit, donc \\(${s}^2\\lt ${s}\\). Et \\(\\dfrac1{${s}}\\gt 1\\).`:`\\(${s}\\gt1\\) : multiplier par \\(${s}\\) rend plus grand, donc \\(${s}^2\\gt${s}\\). Et \\(\\dfrac1{${s}}\\lt1\\).`,
+    sol:`Ordre : ${good.map(id=>it.find(x=>x.id===id).h).join(' \\(\\lt\\) ')}.`}}
+
+/* =========================================================
+   LES MONDES
+   ========================================================= */
+const WORLDS=[
+ {id:0,place:'La Piste noire',name:'Sens de variation',era:'ÈRE 8-BIT',cls:'era1',story:'Tout commence en noir et vert, comme sur une vieille console. Le profil de la piste est la courbe de f : quand la piste monte, f est croissante, quand elle descend, f est décroissante.',method:M1,
+  skills:[['s1a','Lire le sens de variation sur la courbe',[g1_sens,g1_click]],['s1b','Donner les intervalles de variation',[g1_interval]],['s1c','Utiliser la définition',[g1_def]],['s1d','Raisonner : vrai ou faux ?',[g1_tf]]]},
+ {id:1,place:'Le Bureau des Pistes',name:'Tableau de variations',era:'ÈRE 16 COULEURS',cls:'era2',story:'Les couleurs arrivent ! Au bureau des pistes, chaque piste a son panneau : un tableau de variations. Il faut les dresser et savoir les lire.',method:M2,
+  skills:[['s2a','Dresser un tableau de variations',[g2_build]],['s2b','Relier courbe et tableau',[g2_match]],['s2c','Comparer des images',[g2_compare]],['s2d','Encadrer f(x)',[g2_encadre]],['s2e','Équations et inéquations',[g2_eq]]]},
+ {id:2,place:'La Falaise des Extremums',name:'Maximum et minimum',era:'ÈRE 16-BIT',cls:'era3',story:'Les graphismes s’affinent. Sur la falaise, on cherche le sommet (maximum) et le fond de la crevasse (minimum)… sur une courbe, dans un tableau ou par le calcul.',method:M3,
+  skills:[['s3a','Lire un extremum sur la courbe',[g3_graph]],['s3b','Extremum avec un tableau',[g3_table]],['s3c','Vocabulaire et coordonnées',[g3_vocab]],['s3d','Extremum par le calcul',[g3_calc]],['s3e','Problème d’optimisation',[g3_opti]]]},
+ {id:3,place:'Le Télésiège Affine',name:'Taux d’accroissement',era:'ÈRE 32-BIT',cls:'era4',story:'Dégradés et coucher de soleil : bienvenue au télésiège ! Son câble est une droite, celle d’une fonction affine. Sa pente, c’est le taux d’accroissement m.',method:M4,
+  skills:[['s4a','Calculer un taux d’accroissement',[g4_taux]],['s4b','Sens de variation et signe de m',[g4_sens]],['s4c','Lire m et p sur la droite',[g4_read]],['s4d','Trouver l’expression de f',[g4_expr]],['s4e','Signe d’une fonction affine',[g4_signe]],['s4f','Modéliser une situation',[g4_ctx]]]},
+ {id:4,place:'Le Grand Slalom',name:'Fonctions de référence',era:'ÈRE HD',cls:'era5',story:'La station en haute définition ! Le grand slalom final : à chaque porte, compare des nombres grâce aux fonctions de référence, sans calculatrice.',method:M5,
+  skills:[['s5a','Connaître les fonctions de référence',[g5_know]],['s5b','Comparer avec la fonction carré',[g5_carre]],['s5c','Comparer avec inverse, racine, cube',[g5_autres]],['s5d','Encadrer une image',[g5_enc]],['s5e','Valeur absolue',[g5_abs]],['s5f','Ranger des nombres',[g5_ord]]]}];
+const skName=sid=>{for(const w of WORLDS)for(const s of w.skills)if(s[0]===sid)return s[1]};
+
+/* =========================================================
+   PROGRESSION
+   ========================================================= */
+function wrec(p,i){p.worlds=p.worlds||{};return p.worlds[i]=p.worlds[i]||{done:false,stars:0,plays:0,skills:{}}}
+function unlocked(i){const p=P();if(!CONFIG.progressive||p.teacher||i===0)return true;return !!wrec(p,i-1).done}
+function mastery(arr){if(!arr||!arr.length)return null;return Math.round(arr.reduce((a,b)=>a+b,0)/arr.length*100)}
+function worldPct(i){const r=wrec(P(),i);const m=WORLDS[i].skills.map(s=>mastery(r.skills[s[0]])).filter(x=>x!==null);return m.length?Math.round(m.reduce((a,b)=>a+b,0)/WORLDS[i].skills.length):0}
+
+/* =========================================================
+   ÉCRANS
+   ========================================================= */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#barry').classList.toggle('on',id==='level');document.body.className=(DB.opts.big?'big ':'')+(id==='level'&&G?WORLDS[G.w].cls:'');window.scrollTo(0,0);if(id==='hub')drawHub();if(id==='profile')drawProfile();if(id==='start')drawStart();snowRun(id==='hub')}
+function openModal(html,onMount){const m=$('#modal');m.innerHTML=html;$('#ov').classList.add('on');km(m);onMount&&onMount(m);m.querySelector('button')?.focus()}
+function closeModal(){$('#ov').classList.remove('on')}
+
+/* ---------- départ ---------- */
+const draft={skin:'F',tone:0,color:COLS[0]};
+function drawStart(){
+  const ps=Object.values(DB.profiles);
+  $('#who').innerHTML=ps.length?`<h2>Qui joue ?</h2><div class="plist">${ps.map(p=>`<button class="pchip" data-pid="${p.id}">${avatar(p,2)}${esc(p.name)}${p.teacher?' <span class="tag">PROF</span>':''}</button>`).join('')}</div><hr style="border:0;border-top:3px dashed #c5d0df;margin:14px 0">`:'';
+  $('#who').querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{DB.current=b.dataset.pid;save();SFX.ok();show('hub')});
+  $('#cskin').innerHTML=[['F','Skieuse'],['H','Skieur']].map(([k,l])=>`<button type="button" class="choice ${draft.skin===k?'on':''}" data-skin="${k}">${avatar({skin:k,tone:draft.tone,color:draft.color},2)} ${l}</button>`).join('');
+  $('#ctone').innerHTML=TONES.map((c,i)=>`<button type="button" class="sw ${draft.tone===i?'on':''}" data-tone="${i}" style="background:${c}" aria-label="teinte ${i+1}"></button>`).join('');
+  $('#ccol').innerHTML=COLS.map(c=>`<button type="button" class="sw ${draft.color===c?'on':''}" data-col="${c}" style="background:${c}" aria-label="couleur"></button>`).join('');
+  $('#pprev').innerHTML=avatar(draft,5);
+  $('#start').querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{draft.skin=b.dataset.skin;drawStart()});
+  $('#start').querySelectorAll('[data-tone]').forEach(b=>b.onclick=()=>{draft.tone=+b.dataset.tone;drawStart()});
+  $('#start').querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{draft.color=b.dataset.col;drawStart()});
+  $('#startArt').innerHTML=`<div style="display:flex;align-items:flex-end;gap:18px">${avatar({skin:'F',tone:1,color:'#e63946'},5)}${dog(6)}${avatar({skin:'H',tone:0,color:'#1d4e89'},5)}</div>`;
+}
+$('#newp').addEventListener('submit',e=>{e.preventDefault();const name=$('#pname').value.trim();if(!name)return;const id='p'+Date.now().toString(36);DB.profiles[id]={id,name,skin:draft.skin,tone:draft.tone,color:draft.color,teacher:false,worlds:{}};DB.current=id;save();$('#pname').value='';SFX.win();show('hub');setTimeout(()=>barryToast('Bienvenue à la station !',`Wouf ! Moi c’est <b>Barry</b>, le Saint-Bernard de la station. Commence par le monde <b>1</b> (la piste noire). Avant chaque monde, je te rappelle la méthode du cours. Pendant les questions, clique sur moi pour revoir la méthode !`),400)});
+
+/* ---------- hub ---------- */
+const SPOTS=[[230,300],[395,395],[805,265],[650,375],[870,490]];
+const CHALET=[505,520];
+function tree(x,y,s=1){return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-4" y="0" width="8" height="12" fill="#5b3a1e"/><polygon points="0,-46 -22,0 22,0" fill="#1f5e4a"/><polygon points="0,-46 -12,-22 12,-22" fill="#fff"/></g>`}
+function hubSVG(){const p=P();let s=`<svg class="hub" viewBox="0 0 1000 620" role="img" aria-label="La station de ski : le chalet et les cinq mondes"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d5aa0"/><stop offset=".55" stop-color="#9ed0f0"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient></defs>
+<rect width="1000" height="620" fill="url(#hs)"/><circle cx="860" cy="80" r="36" fill="#fff3b0"/>
+<polygon points="0,330 120,170 230,250 360,100 500,270 620,130 760,240 880,110 1000,220 1000,620 0,620" fill="#8fa9cf"/>
+<polygon points="360,100 330,145 352,138 366,156 388,134" fill="#fff"/><polygon points="620,130 596,168 618,160 632,176 650,158" fill="#fff"/><polygon points="880,110 856,150 878,142 892,160 910,140" fill="#fff"/><polygon points="120,170 100,200 118,196 130,210 144,194" fill="#fff"/>
+<polygon points="0,440 170,240 300,370 450,250 600,390 780,200 900,330 1000,290 1000,620 0,620" fill="#c9daf0"/>
+<path d="M170 240 C200 300 160 330 230 300 C300 280 250 380 330 420" stroke="#fff" stroke-width="26" fill="none" stroke-linecap="round" opacity=".95"/>
+<polygon points="760,200 840,230 830,300 770,330 740,280" fill="#7d6f86"/><polygon points="780,200 760,240 800,236" fill="#fff"/>
+<path d="M0 470 Q250 420 500 455 T1000 445 V620 H0Z" fill="#f7fbff"/>
+<line x1="560" y1="505" x2="770" y2="215" stroke="#2b2b2b" stroke-width="3"/>${[[600,450],[690,326]].map(([x,y])=>`<rect x="${x-4}" y="${y}" width="8" height="${505-y}" fill="#555"/>`).join('')}${[0.25,0.55,0.8].map(t=>{const x=560+210*t,y=505-290*t;return `<g transform="translate(${x},${y})"><line x1="0" y1="0" x2="0" y2="14" stroke="#333" stroke-width="2"/><rect x="-9" y="14" width="18" height="9" fill="#e63946"/></g>`}).join('')}
+<g transform="translate(360,360)"><rect x="0" y="18" width="70" height="44" fill="#8b5a2b"/><polygon points="-8,20 35,-6 78,20" fill="#e63946"/><polygon points="-8,20 35,-6 78,20 72,24 35,2 -2,24" fill="#fff"/><rect x="10" y="32" width="16" height="14" fill="#ffe08a"/><rect x="42" y="36" width="14" height="26" fill="#5b3a1e"/></g>
+${[[840,520,'#e63946'],[880,545,'#1d4e89'],[920,520,'#e63946'],[955,548,'#1d4e89']].map(([x,y,c])=>`<rect x="${x}" y="${y-30}" width="4" height="30" fill="${c}"/><rect x="${x+4}" y="${y-30}" width="16" height="12" fill="${c}"/>`).join('')}
+${tree(60,470)}${tree(110,490,.8)}${tree(300,470,.9)}${tree(700,470,.85)}${tree(960,460)}${tree(40,560,1.1)}${tree(980,580,1.1)}${tree(250,575,.9)}
+<g transform="translate(${CHALET[0]},${CHALET[1]})"><rect x="-70" y="-50" width="140" height="80" fill="#9c6b3c"/>${[0,1,2,3].map(i=>`<rect x="-70" y="${-46+i*20}" width="140" height="3" fill="#7a4f2a"/>`).join('')}<polygon points="-92,-46 0,-112 92,-46" fill="#5b3a1e"/><polygon points="-92,-46 0,-112 92,-46 82,-40 0,-98 -82,-40" fill="#fff"/><rect x="40" y="-110" width="16" height="36" fill="#5b3a1e"/><rect x="-54" y="-30" width="28" height="22" fill="#ffe08a"/><rect x="26" y="-30" width="28" height="22" fill="#ffe08a"/><rect x="-14" y="-12" width="28" height="42" fill="#5b3a1e"/><rect x="-52" y="-70" width="104" height="18" fill="#14213d"/><text x="0" y="-57" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="9" fill="#ffb703">CHALET CH.15</text>
+<g class="smoke"><circle cx="48" cy="-122" r="8" fill="#fff" opacity=".8"><animate attributeName="cy" values="-122;-170" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="3s" repeatCount="indefinite"/></circle><circle cx="54" cy="-140" r="10" fill="#fff" opacity=".6"><animate attributeName="cy" values="-135;-190" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="3.6s" repeatCount="indefinite"/></circle></g></g>`;
+  SPOTS.forEach(([x,y],i)=>{s+=`<path d="M${CHALET[0]} ${CHALET[1]+10} Q ${(x+CHALET[0])/2} ${Math.max(y,CHALET[1])+30} ${x} ${y+28}" stroke="#14213d" stroke-width="3" stroke-dasharray="2 9" fill="none" opacity=".55" stroke-linecap="round"/>`});
+  let next=WORLDS.findIndex((w,i)=>unlocked(i)&&!wrec(p,i).done);
+  SPOTS.forEach(([x,y],i)=>{const w=WORLDS[i],r=wrec(p,i),un=unlocked(i);
+    s+=`<g class="spot ${i===next?'next':''}" data-w="${i}" tabindex="0" role="button" aria-label="Monde ${i+1} : ${w.name}${un?'':' (verrouillé)'}" transform="translate(${x},${y})">
+    <circle class="ring" r="30" fill="${un?'#ffb703':'#8a94a8'}" opacity=".5"/><circle class="disc" r="26" fill="${r.done?'#1f8a70':un?'#e63946':'#8a94a8'}" stroke="#14213d" stroke-width="4"/>
+    <text y="7" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="18" fill="#fff">${un?i+1:'×'}</text>
+    <g transform="translate(0,46)"><rect x="-86" y="-14" width="172" height="${r.done?40:28}" fill="#fff" stroke="#14213d" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#14213d" font-family="Atkinson Hyperlegible,sans-serif">${w.place}</text>${r.done?`<text y="21" text-anchor="middle" font-size="13" fill="#e0a200">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</text>`:''}</g></g>`});
+  s+=`<g id="hav" style="transform:translate(${CHALET[0]-12}px,${CHALET[1]+4}px)"><g transform="scale(2)">${sprBody(SPR[p.skin==='F'?'F':'H'],avPal(p))}</g></g><g transform="translate(${CHALET[0]+30},${CHALET[1]+10}) scale(2)">${sprBody(SPR.DOG,DOGPAL)}</g></svg>`;
+  return s}
+function drawHub(){const p=P();if(!p){show('start');return}
+  $('#hubProfile').innerHTML=`${avatar(p,2)} ${esc(p.name)}${p.teacher?' · PROF':''}`;
+  $('#hubArt').innerHTML=hubSVG();
+  document.querySelectorAll('.spot').forEach(g=>{const go=()=>goSpot(+g.dataset.w);g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+  $('#hubInfo').innerHTML=WORLDS.map((w,i)=>{const r=wrec(p,i),pc=worldPct(i);return `<button class="hcard" data-hw="${i}"><b>${i+1}. ${w.place}</b> · ${w.name}<br><span>${r.done?'Validé '+'★'.repeat(r.stars):unlocked(i)?'À jouer':'Verrouillé'}</span> · maîtrise ${pc} %<div class="mini-bar"><i style="width:${pc}%"></i></div></button>`}).join('');
+  $('#hubInfo').querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>goSpot(+b.dataset.hw));
+  syncTools()}
+function goSpot(i){
+  if(!unlocked(i)){SFX.bad();barryToast('Doucement !',`Valide d’abord le monde <b>${i}</b> pour ouvrir celui-ci. Les numéros suivent l’ordre du cours.`);return}
+  SFX.click();const[x,y]=SPOTS[i];const h=$('#hav');if(h)h.style.transform=`translate(${x-12}px,${y-30}px)`;setTimeout(()=>briefing(i),matchMedia('(prefers-reduced-motion:reduce)').matches?0:850)}
+function briefing(i){const w=WORLDS[i];
+  openModal(`<div class="mhead">${dog(5)}<div><div class="tag">${w.era} · MONDE ${i+1}</div><h2>${w.place}</h2><div><b>${w.name}</b></div></div></div><p class="story">${w.story}</p><p><b>Barry :</b> « Avant de partir, on relit la méthode du cours. Tu as <b>3 vies</b> et ${CONFIG.N} questions. Première erreur : je te donne un indice. Deuxième erreur : tu perds une vie. »</p>${methodHTML(w)}
+  <div class="mact"><button class="btn ghost" id="mBack">Retour au chalet</button><button class="btn okb" id="mGo">Commencer</button></div>`,m=>{m.querySelector('#mBack').onclick=()=>{closeModal();drawHub()};m.querySelector('#mGo').onclick=()=>{closeModal();startLevel(i)};m.scrollTop=0})}
+
+/* ---------- Barry ---------- */
+const QUIPS=['Wouf ! Pas de panique, j’ai la méthode dans mon tonneau.','Même les champions de ski tombent. On se relève !','Ouaf ! Lis bien l’énoncé, la réponse se cache souvent dedans.','Respire. Une étape après l’autre, comme un virage après l’autre.'];
+function barrySay(title,html,kind=''){const b=$('#bubble');b.className='bubble on '+kind;$('#bubT').textContent=title;$('#bubB').innerHTML=html;km(b);b.scrollTop=0}
+function barryHide(){$('#bubble').className='bubble'}
+function barryToast(title,html){openModal(`<div class="mhead">${dog(5)}<div><h2>${title}</h2></div></div><p>${html}</p><div class="mact"><button class="btn okb" id="okT">Compris !</button></div>`,m=>m.querySelector('#okT').onclick=closeModal)}
+$('#bportImg').innerHTML=dog(4);
+$('#bubX').onclick=barryHide;
+$('#bportBtn').onclick=()=>{if(!G)return;const w=WORLDS[G.w];barrySay('Barry · fiche méthode',`<p><i>${pick(QUIPS)}</i></p>${methodHTML(w)}`)};
+
+/* ---------- scène mini-jeu ---------- */
+function surf(w,x){return w===0?25+x*.09:w===1?100:w===2?112-x*.11:w===3?118-x*.12:52+x*.055}
+function scenePts(w,N){const a=[];for(let k=0;k<=N;k++){const x=50+k*700/N;let y=surf(w,x);if(w===3)y+=30;if(w===4)y+=(k%2?14:-6);a.push([x,y])}return a}
+function sceneSVG(w,N){const pts=scenePts(w,N),p=P();let s=`<svg id="scene" viewBox="0 0 800 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="sk" width="800" height="130"/>`;
+  s+=`<polygon class="sn" points="0,130 0,80 120,55 260,85 420,45 560,80 700,50 800,70 800,130" opacity=".45"/>`;
+  if(w===0){s+=`<polygon class="sn" points="0,130 0,25 800,97 800,130"/>`;for(let x=95;x<800;x+=175)s+=`<polygon class="tr" points="${x},${surf(0,x)-26} ${x-10},${surf(0,x)+2} ${x+10},${surf(0,x)+2}"/>`}
+  if(w===1)s+=`<rect class="sn" x="0" y="100" width="800" height="30"/>`;
+  if(w===2)s+=`<polygon class="rk" points="0,130 0,112 800,24 800,130"/><polygon class="sn" points="740,30 800,24 800,40"/>`;
+  if(w===3){s+=`<rect class="sn" x="0" y="118" width="800" height="12"/><line x1="0" y1="118" x2="800" y2="22" stroke="#222" stroke-width="2"/>`;[200,500].forEach(x=>{s+=`<rect class="rk" x="${x-3}" y="${surf(3,x)}" width="6" height="${130-surf(3,x)}"/>`})}
+  if(w===4)s+=`<polygon class="sn" points="0,130 0,52 800,96 800,130"/>`;
+  pts.forEach(([x,y],k)=>{if(!k)return;
+    if(w===0)s+=`<rect class="ac" x="${x+16}" y="${y-30}" width="3" height="30"/><polygon class="ac" points="${x+19},${y-30} ${x+33},${y-25} ${x+19},${y-20}"/>`;
+    if(w===1)s+=`<rect x="${x+14}" y="66" width="4" height="34" fill="#555"/><rect id="sg${k}" x="${x+4}" y="60" width="24" height="16" fill="#9aa3b5" stroke="#222"/>`;
+    if(w===2)s+=`<circle class="ac" cx="${x}" cy="${y+2}" r="3"/>`;
+    if(w===3)s+=`<line x1="${x}" y1="${y-30}" x2="${x}" y2="${y-14}" stroke="#222" stroke-width="2"/><rect class="ac" x="${x-12}" y="${y-14}" width="24" height="6"/>`;
+    if(w===4){const c=k%2?'#1d4e89':'#e63946';s+=`<rect x="${x-14}" y="${y-26}" width="4" height="26" fill="${c}"/><rect x="${x+14}" y="${y-26}" width="4" height="26" fill="${c}"/><rect x="${x-14}" y="${y-26}" width="32" height="8" fill="${c}"/>`}});
+  const L0=pts[N];if(w===2)s+=`<rect x="${L0[0]}" y="${L0[1]-40}" width="3" height="40" fill="#222"/><polygon class="ac" points="${L0[0]+3},${L0[1]-40} ${L0[0]+24},${L0[1]-33} ${L0[0]+3},${L0[1]-26}"/>`;
+  s+=`<g id="sav" style="transform:translate(${pts[0][0]}px,${pts[0][1]}px)"><g transform="translate(-12,-32) scale(2)">${sprBody(SPR[p.skin==='F'?'F':'H'],avPal(p))}</g></g></svg>`;return s}
+function moveAv(k){const pts=scenePts(G.w,G.N);const a=$('#sav');if(a)a.style.transform=`translate(${pts[k][0]}px,${pts[k][1]}px)`;if(G.w===1){const sg=$('#sg'+k);if(sg)sg.setAttribute('fill',['#2a9d8f','#1d4e89','#e63946','#111'][k%4])}}
+
+/* ---------- niveau ---------- */
+let G=null;
+function startLevel(i){const w=WORLDS[i],N=CONFIG.N;let order=shuffle(w.skills.map(s=>s[0]));while(order.length<N)order.push(pick(w.skills)[0]);order=order.slice(0,N);
+  G={w:i,N,order,k:0,lives:3,tries:0,q:null,good:0};wrec(P(),i).plays++;save();
+  show('level');$('#lvTitle').textContent=`Monde ${i+1} · ${w.place}`;$('#lvEra').textContent=`${w.era} · ${w.name}`;
+  $('#sceneBox').innerHTML=sceneSVG(i,N);drawTools();nextQ()}
+function drawTools(){const t=P().teacher;$('#lvTools').innerHTML=`${t?'<button class="lbtn" id="tSol">Solution</button><button class="lbtn" id="tSkip">Passer</button>':''}<button class="lbtn" id="lvQuit">Retour au chalet</button>`;
+  $('#lvQuit').onclick=()=>openModal(`<h2>Quitter le monde ?</h2><p>Ta progression dans ce niveau sera perdue (tes barres de compétences sont gardées).</p><div class="mact"><button class="btn ghost" id="qNo">Continuer à jouer</button><button class="btn" id="qYes">Retour au chalet</button></div>`,m=>{m.querySelector('#qNo').onclick=closeModal;m.querySelector('#qYes').onclick=()=>{closeModal();G=null;barryHide();show('hub')}});
+  if(t){$('#tSol').onclick=()=>barrySay('Solution (mode prof)',G.q.sol,'corr');$('#tSkip').onclick=()=>{G.k++;G.k>=G.N?finish():nextQ()}}}
+function drawHearts(){$('#hearts').innerHTML=[0,1,2].map(i=>heart(i<G.lives)).join('');$('#lvCount').textContent=`Question ${Math.min(G.k+1,G.N)} / ${G.N}`}
+function nextQ(){barryHide();const w=WORLDS[G.w],sid=G.order[G.k],sk=w.skills.find(s=>s[0]===sid);let q;
+  for(let t=0;t<5;t++){try{q=pick(sk[2])();break}catch(e){console.error(e)}}
+  q.sid=sid;G.q=q;G.tries=0;drawHearts();
+  const c=$('#qcard');c.innerHTML=`<div class="qtop"><span class="chip">${sk[1]}</span><span class="chip c">Compétence : ${q.comp}</span></div><div class="qgrid ${q.fig?'':'solo'}"><div><div class="prompt">${q.p}</div><div class="ans">${q.w.html}</div><div class="actions"><button class="btn okb" id="valider">Valider</button><span id="after"></span></div><div class="fb" id="fb"></div></div>${q.fig?`<div class="fig">${q.fig}</div>`:''}</div>`;
+  q.w.mount(c);km(c);$('#valider').onclick=validate}
+function fb(html,kind){const f=$('#fb');f.className='fb on '+kind;f.innerHTML=html;km(f)}
+function record(sc){const r=wrec(P(),G.w);(r.skills[G.q.sid]=r.skills[G.q.sid]||[]).push(sc);if(r.skills[G.q.sid].length>12)r.skills[G.q.sid].shift();save()}
+function lockQ(){$('#qcard').querySelectorAll('.ans button,.ans input,.seg').forEach(e=>{e.disabled=true;e.style.pointerEvents='none'});$('#valider').remove()}
+function contBtn(label,fn){$('#after').innerHTML=`<button class="btn" id="cont">${label}</button>`;$('#cont').onclick=fn;$('#cont').focus()}
+function validate(){const v=G.q.w.get();if(v==null){fb('Complète ta réponse avant de valider.','info');return}
+  const r=G.q.check(v);
+  if(r.ok){SFX.ok();record(G.tries===0?1:.5);G.good++;lockQ();fb(pick(['Bien joué !','Parfait, belle trace !','Exact ! Barry remue la queue.','Bravo, porte passée !'])+(G.tries?' (après indice)':''),'good');barryHide();G.q.onOk&&G.q.onOk($('#qcard'));moveAv(G.k+1);contBtn(G.k+1>=G.N?'Terminer le monde':'Question suivante',()=>{G.k++;G.k>=G.N?finish():nextQ()});return}
+  G.tries++;
+  if(G.tries===1){SFX.bad();fb('Pas tout à fait… Barry t’envoie un indice. Réessaie !','bad');barrySay('Indice de Barry',(r.msg?`<p>${r.msg}</p>`:'')+`<p>${G.q.hint}</p>`,'hint');return}
+  SFX.hurt();G.lives--;record(0);drawHearts();lockQ();$('#scene')?.classList.remove('hit');void $('#scene')?.getBBox;setTimeout(()=>$('#scene')?.classList.add('hit'),10);
+  fb(`Deuxième erreur : tu perds une vie. Lis la correction de Barry.`,'bad');barrySay('Correction',`<p>${G.q.sol}</p>`,'corr');
+  contBtn(G.lives<=0?'Continuer':'Question suivante',()=>{if(G.lives<=0)return gameOver();G.k++;G.k>=G.N?finish():nextQ()})}
+function gameOver(){barryHide();const i=G.w;openModal(`<div class="mhead">${dog(5)}<div><h2>AVALANCHE !</h2></div></div><p>Tu as perdu tes 3 vies : Barry te ramène au chalet avec son tonneau. Ce n’est pas grave, chaque essai fait progresser tes barres de compétences.</p><p class="tip">Conseil : relis la fiche méthode avant de repartir.</p><div class="mact"><button class="btn ghost" id="goH">Retour au chalet</button><button class="btn" id="goR">Recommencer le monde</button></div>`,m=>{m.querySelector('#goH').onclick=()=>{closeModal();G=null;show('hub')};m.querySelector('#goR').onclick=()=>{closeModal();briefing(i)}})}
+function finish(){barryHide();const i=G.w,r=wrec(P(),i),st=G.lives;const first=!r.done;r.done=true;r.stars=Math.max(r.stars,st);save();SFX.win();
+  const nx=i<4?WORLDS[i+1]:null;
+  openModal(`<div class="mhead">${dog(5)}<div><h2>MONDE ${i+1} VALIDÉ !</h2><div>${WORLDS[i].place}</div></div></div><div class="stars" aria-label="${st} étoiles sur 3">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p style="text-align:center">${G.good} bonnes réponses sur ${G.N} · ${st} vie${st>1?'s':''} restante${st>1?'s':''}</p>${first&&nx?`<p class="tip">Nouveau monde débloqué : <b>${nx.place}</b> (${nx.era}). La station gagne en couleurs !</p>`:''}${i===4?'<p class="tip">Tu as terminé toute la station ! Rejoue les mondes pour remplir tes barres et gagner 3 étoiles partout.</p>':''}
+  <div class="mact"><button class="btn ghost" id="fP">Voir mon profil</button><button class="btn ghost" id="fR">Rejouer</button><button class="btn okb" id="fH">Retour au chalet</button></div>`,m=>{m.querySelector('#fH').onclick=()=>{closeModal();G=null;show('hub')};m.querySelector('#fR').onclick=()=>{closeModal();briefing(i)};m.querySelector('#fP').onclick=()=>{closeModal();G=null;show('profile')}})}
+
+/* ---------- profil ---------- */
+function barColor(v){return v===null?'#c5d0df':v<40?'#e63946':v<70?'#f4a261':'#1f8a70'}
+function drawProfile(){const p=P();if(!p)return show('start');
+  let h=`<div class="phead">${avatar(p,6)}<div style="flex:1"><h2>${esc(p.name)}</h2><div>${p.skin==='F'?'Skieuse':'Skieur'} · ${WORLDS.filter((w,i)=>wrec(p,i).done).length} / 5 mondes validés${p.teacher?' · <span class="tag">MODE PROF</span>':''}</div>
+  <div class="choices" style="margin-top:10px">${COLS.map(c=>`<button class="sw ${p.color===c?'on':''}" data-pc="${c}" style="background:${c}" aria-label="changer la couleur"></button>`).join('')}<button class="choice" id="swSkin">Changer de personnage</button></div></div>
+  <div style="display:flex;flex-direction:column;gap:8px"><button class="btn alt" data-go2="start">Changer de joueur</button></div></div>`;
+  WORLDS.forEach((w,i)=>{const r=wrec(p,i);let worst=null;
+    h+=`<div class="wblock"><h3>${i+1}. ${w.place} <span class="tag ${r.done?'ok':'no'}">${r.done?'VALIDÉ '+'★'.repeat(r.stars):'NON VALIDÉ'}</span></h3><div class="muted">${w.name} · ${r.plays} partie${r.plays>1?'s':''}</div>`;
+    w.skills.forEach(([sid,name])=>{const m=mastery(r.skills[sid]);if(m!==null&&(worst===null||m<worst[1]))worst=[name,m];h+=`<div class="skrow"><span>${name}</span><div class="track" role="progressbar" aria-valuenow="${m||0}" aria-valuemin="0" aria-valuemax="100" aria-label="${name}"><i style="width:${m||0}%;background:${barColor(m)}"></i></div><span class="pc">${m===null?'—':m+' %'}</span></div>`});
+    if(worst&&worst[1]<70)h+=`<div class="advice">À retravailler en priorité : <b>${worst[0]}</b>.</div>`;h+='</div>'});
+  h+=`<div class="teach"><b>Espace professeur</b><form id="tform" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input class="tin" id="tcode" style="max-width:240px" placeholder="Code professeur" autocomplete="off" aria-label="Code professeur"><button class="btn alt" type="submit">Valider</button></form><div id="tmsg" class="muted"></div>${p.teacher?'<p>Mode prof actif : tous les mondes sont ouverts, et en jeu les boutons « Solution » et « Passer » sont disponibles.</p><button class="btn ghost" id="tOff">Quitter le mode prof</button> <button class="btn" id="tReset">Remettre ce profil à zéro</button>':''}</div>
+  <p class="muted" style="color:#c5d0df;margin-top:14px">Comment lire les barres : chaque question réussie du premier coup compte 100 %, après un indice 50 %, ratée 0 %. La barre fait la moyenne de tes 12 dernières questions de cette compétence. Les données restent sur cet appareil.</p>`;
+  $('#pwrap').innerHTML=h;
+  $('#pwrap').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{p.color=b.dataset.pc;save();drawProfile()});
+  $('#swSkin').onclick=()=>{p.skin=p.skin==='F'?'H':'F';save();drawProfile()};
+  $('#pwrap').querySelector('[data-go2]').onclick=()=>show('start');
+  $('#tform').onsubmit=e=>{e.preventDefault();if($('#tcode').value.trim().toUpperCase()===CONFIG.teacherCode){p.teacher=true;save();SFX.win();drawProfile()}else{$('#tmsg').textContent='Code incorrect.';SFX.bad()}};
+  if(p.teacher){$('#tOff').onclick=()=>{p.teacher=false;save();drawProfile()};$('#tReset').onclick=()=>openModal('<h2>Remettre à zéro ?</h2><p>Toutes les étoiles et barres de ce profil seront effacées.</p><div class="mact"><button class="btn ghost" id="rN">Annuler</button><button class="btn" id="rY">Effacer</button></div>',m=>{m.querySelector('#rN').onclick=closeModal;m.querySelector('#rY').onclick=()=>{p.worlds={};save();closeModal();drawProfile()}})}}
+
+/* ---------- outils généraux ---------- */
+function syncTools(){document.querySelectorAll('[data-act=sound]').forEach(b=>b.textContent='Son : '+(DB.opts.sound?'oui':'non'));document.querySelectorAll('[data-act=big]').forEach(b=>b.textContent='Lecture confortable : '+(DB.opts.big?'oui':'non'))}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a){DB.opts[a.dataset.act]=!DB.opts[a.dataset.act];save();document.body.classList.toggle('big',DB.opts.big);syncTools()}const g=e.target.closest('[data-go]');if(g){show(g.dataset.go)}});
+$('#hubProfile').onclick=()=>show('profile');
+$('#ov').addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mGo')&&!$('#goR')&&!$('#fH'))closeModal()});
+
+/* ---------- neige ---------- */
+let snowOn=false,flakes=[];
+function snowRun(on){snowOn=on&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(snowOn){const c=$('#snowfx');flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,s:.0006+Math.random()*.0012,d:Math.random()*6}));requestAnimationFrame(snowTick)}}
+function snowTick(t){if(!snowOn)return;const c=$('#snowfx'),w=c.clientWidth,h=c.clientHeight;if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.85)';flakes.forEach(f=>{f.y+=f.s;if(f.y>1)f.y=0;x.beginPath();x.arc((f.x+Math.sin(t/1500+f.d)*.01)*w,f.y*h,f.r,0,7);x.fill()});requestAnimationFrame(snowTick)}
+
+/* ---------- démarrage ---------- */
+load();document.body.classList.toggle('big',DB.opts.big);
+window.__TEST__={WORLDS,parseNum,ivCheck,methodHTML};
+if(P())show('hub');else show('start');
+}
+</script>
+</body>
+</html>
